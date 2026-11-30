@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.21",
-  "message": "Bỏ màn yêu cầu mật khẩu tại thẻ LẤY TỌA ĐỘ ĐỊA ĐIỂM; mọi user mở trực tiếp danh sách ATM/CN-PGD và lấy GPS. Giữ xác nhận trước khi gửi LOCATION/LOCATIONCN qua HTTP chung, danh sách chọn nhiều, SUT và Dashboard không thay đổi."
+  "version": "9.16.24",
+  "message": "GPS: thêm nút XUẤT EXCEL theo bộ lọc và tìm kiếm hiện hữu trên tab ATM hoặc CN/PGD; xuất đầy đủ mã, địa chỉ/tên đơn vị, LAT/LONG và trạng thái lưu. Dùng kết quả đồng bộ đã có, không gọi lại LOCATIONSTATUS; giữ số 0 đầu ATMID. Các tính năng SUT, LOCATIONCHECK, ghi đè giữ nguyên."
 }
