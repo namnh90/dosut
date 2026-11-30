@@ -1614,7 +1614,7 @@ button.mini.sut-attention-action:focus-visible{outline:3px solid #057e59;outline
 .sut-gps-overwrite-actions button.confirm-overwrite:hover{background:#985905}
 @media(max-width:720px){.sut-gps-filter-strip{padding:8px;gap:6px}.sut-gps-overwrite-overlay{padding:0}.sut-gps-overwrite-dialog{width:100%;max-height:100dvh;height:100dvh;border-radius:0}.sut-gps-overwrite-header,.sut-gps-overwrite-body,.sut-gps-overwrite-actions{padding:12px}.sut-gps-overwrite-actions{gap:7px}.sut-gps-overwrite-actions button{font-size:12px;padding:10px 5px}}
 
-/* V9.16.24 — radio ba trạng thái, đồng bộ thủ công có loading hiển thị thời gian */
+/* V9.16.25 — radio ba trạng thái, đồng bộ thủ công có loading hiển thị thời gian */
 .sut-gps-filter-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
 .sut-gps-status-radios{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;padding:0;margin:0;border:0}
 .sut-gps-status-radios legend{float:left;width:100%;font-size:11px;font-weight:900;color:#48665b;letter-spacing:.04em;margin-bottom:3px}
@@ -1628,7 +1628,7 @@ button.mini.sut-attention-action:focus-visible{outline:3px solid #057e59;outline
 .sut-gps-spinner{display:inline-block;width:16px;height:16px;border:2px solid #b5d2e5;border-top-color:#18609b;border-radius:50%;animation:sutGpsSpin 0.7s linear infinite;vertical-align:middle}
 @keyframes sutGpsSpin{to{transform:rotate(360deg)}}
 @media(max-width:720px){.sut-gps-filter-strip{grid-template-columns:1fr;gap:7px}.sut-gps-status-refresh{width:100%}.sut-gps-status-radios{width:100%}.sut-gps-radio-item{flex:1 1 auto;justify-content:center;padding:9px 6px;font-size:11px}}
-/* V9.16.24 — xuất Excel chỉ trên danh sách đang lọc, không gọi lại LOCATIONSTATUS. */
+/* V9.16.25 — xuất Excel chỉ trên danh sách đang lọc, không gọi lại LOCATIONSTATUS. */
 .sut-gps-filter-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;grid-column:2}
 .sut-gps-filter-actions button{min-height:40px}
 .sut-gps-export-excel{background:#117c50!important;border:1px solid #0d6743!important;color:#fff!important;font-weight:900}
@@ -2629,7 +2629,7 @@ let sutAtmVisible=90,sutCnVisible=90;
 // Chỉ phản ánh trạng thái đã đọc từ SharePoint; không dùng localStorage để đoán đã thu thập.
 let sutGpsExisting={ATM:new Map(),CN:new Map()};
 let sutGpsStatus={ATM:'idle',CN:'idle'},sutGpsStatusError={ATM:'',CN:''};
-// V9.16.24: lọc ba trạng thái; tải danh mục chỉ khi người dùng bấm đồng bộ.
+// V9.16.25: lọc ba trạng thái; tải danh mục chỉ khi người dùng bấm đồng bộ.
 let sutGpsListFilter={ATM:'ALL',CN:'ALL'};
 let sutGpsFullKnown={ATM:false,CN:false};
 let sutGpsLastSync={ATM:0,CN:0};
@@ -2670,7 +2670,7 @@ function sutGpsStatusSummary(mode=sutGpsMode){
   return 'Đang đồng bộ toàn bộ '+(mode==='CN'?'CN/PGD':'ATM')+' từ SharePoint · '+Math.floor(sec/60)+'p '+String(sec%60).padStart(2,'0')+'s. '+(known?'Có thể xem dữ liệu đã đồng bộ lần trước.':'Có thể tiếp tục xem TẤT CẢ trong lúc tải.');
  }
  if(stage==='error')return 'ĐỒNG BỘ THẤT BẠI: '+sutGpsStatusError[mode]+(known?' · Đang giữ dữ liệu đồng bộ lần trước (có thể chưa cập nhật).':' · Chưa có dữ liệu để phân loại; hãy thử lại khi cần.');
- if(!known)return 'Chưa đồng bộ danh mục từ SharePoint. Bấm ĐỒNG BỘ TRẠNG THÁI khi cần lọc ĐÃ LƯU / CHƯA LƯU. Ghi tọa độ vẫn kiểm tra riêng các mã đang chọn.';
+ if(!known)return 'Chưa đồng bộ danh mục từ SharePoint. Bấm ĐỒNG BỘ TRẠNG THÁI khi cần lọc ĐÃ LƯU / CHƯA LƯU. Khi ghi, chính Flow LOCATION / LOCATIONCN kiểm tra các mã đã chọn trước MERGE.';
  const when=new Date(sutGpsLastSync[mode]).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
  return 'Đã lưu: '+saved.toLocaleString('vi-VN')+' · Chưa lưu: '+Math.max(0,total-saved).toLocaleString('vi-VN')+' · Đồng bộ lúc '+when+'. Nhấn đồng bộ để lấy trạng thái mới nhất.';
 }
@@ -2718,7 +2718,7 @@ function sutGpsSetListFilter(value){
  sutGpsListFilter[sutGpsMode]=value;
  sutGpsSetVisible(90);sutAtmPickerRender(false,true);
 }
-// V9.16.24: Xuất đúng tab + bộ lọc radio + cụm từ search đang có. Không có request HTTP.
+// V9.16.25: Xuất đúng tab + bộ lọc radio + cụm từ search đang có. Không có request HTTP.
 // Chỉ cho xuất khi đã tải đầy đủ trạng thái ít nhất một lần, tránh hiểu sai LAT/LONG rỗng.
 function sutGpsExportExcel(){
  const mode=sutGpsMode,cn=mode==='CN';
@@ -2758,7 +2758,7 @@ function sutGpsExportExcel(){
   ['Đồng bộ toàn danh mục gần nhất',sync],
   ['Trạng thái tải hiện tại',sutGpsStatus[mode]==='error'?'Lần đồng bộ mới bị lỗi; dữ liệu từ lần thành công trước':'Dữ liệu đã từng đồng bộ đầy đủ'],
   ['Thời gian xuất',exportedAt],
-  ['Nguồn tọa độ','LOCATIONSTATUS SharePoint + các mã đã kiểm tra/ghi trong phiên'],
+  ['Nguồn tọa độ','LOCATIONSTATUS SharePoint + các điểm có xung đột/đã ghi trong phiên'],
   ['Lưu ý','Các cột tọa độ trống là chưa có dữ liệu tại thời điểm đồng bộ/kiểm tra gần nhất; không tự cập nhật khi xuất'],
   ['Lưu ý về bộ lọc','Xuất tất cả kết quả khớp radio + tìm kiếm, không giới hạn 90 dòng đang hiển thị khi cuộn']
  ];
@@ -2771,29 +2771,29 @@ function sutGpsExportExcel(){
   downloadBlob(book,'GPS_'+(cn?'CN_PGD':'ATM')+'_'+filterCode+'_'+ymd(Date.now())+'.xlsx');
  }catch(e){console.error('GPS Excel export failed',e);alertMsg('Không xuất được Excel GPS: '+String(e?.message||e));}
 }
-// LOCATIONCHECK chỉ đọc các mã đang chọn; không GET ALL trong mỗi lần SAVE.
-// Backend phải trả checkedIds (toàn bộ mã đã kiểm tra) và items (những mã đã có tọa độ).
-async function sutGpsCheckSelected(mode,ids){
- if(!['ATM','CN'].includes(mode)||!Array.isArray(ids)||!ids.length)throw Error('Chưa chọn địa điểm hợp lệ.');
- const payload={action:'LOCATIONCHECK',requestId:'LOCATIONCHECK-'+sutUUID(),syncEpoch:SUT_SYNC_EPOCH,
-  data:{SyncEpoch:SUT_SYNC_EPOCH,mode,ids:ids.map(String),username:sutObserver()}};
- const r=await fetch(SUT_HTTP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
- const raw=await r.text();let result;try{result=JSON.parse(raw);}catch(e){throw Error('LOCATIONCHECK không trả JSON hợp lệ.');}
- if(!r.ok)throw Error('LOCATIONCHECK HTTP '+r.status+': '+String(result?.message||raw).slice(0,150));
- if(result?.success!==true||result?.complete!==true||result?.mode!==mode||!Array.isArray(result?.checkedIds)||!Array.isArray(result?.items))throw Error('Cần cấu hình Case LOCATIONCHECK trong Flow, trả success=true, complete=true, mode, checkedIds[] và items[].');
- const wanted=new Set(ids.map(String)),checked=new Set(result.checkedIds.map(x=>String(x).trim()));
- if(checked.size!==wanted.size||[...wanted].some(id=>!checked.has(id)))throw Error('LOCATIONCHECK chưa kiểm tra đủ mã được chọn; đã chặn ghi để tránh ghi đè nhầm.');
- const found=new Map(),key=mode==='CN'?'MAPGD':'ATMID';
- for(const row of result.items){
+// V9.16.25: không gọi LOCATIONCHECK. Preflight và MERGE đều do LOCATION / LOCATIONCN xử lý.
+// Response requiresConfirmation=true phải có updatedCount=0, checkedIds[] và conflictItems[].
+function sutGpsPreflightConflicts(response,payload){
+ const ids=payload.data.items.map(x=>String(x.ATMID??x.MAPGD)),wanted=new Set(ids);
+ const key=payload.action==='LOCATIONCN'?'MAPGD':'ATMID',mode=payload.action==='LOCATIONCN'?'CN':'ATM';
+ if(response?.requiresConfirmation!==true) return null;
+ if(response?.success!==false||Number(response?.updatedCount)!==0)throw Error('Flow trả yêu cầu xác nhận nhưng có dấu hiệu đã ghi dữ liệu; không tự gửi lại.');
+ if(!Array.isArray(response?.checkedIds)||!Array.isArray(response?.conflictItems)||!response.conflictItems.length)throw Error('Flow thiếu checkedIds[] hoặc conflictItems[] khi yêu cầu xác nhận ghi đè.');
+ const checked=new Set(response.checkedIds.map(x=>String(x).trim()));
+ if(checked.size!==wanted.size||[...wanted].some(id=>!checked.has(id)))throw Error('Flow chưa xác nhận đã kiểm tra toàn bộ mã; không thể ghi đè.');
+ const map=new Map();
+ for(const row of response.conflictItems){
   const id=String(row?.[key]??'').trim();
-  if(!id||!wanted.has(id)||found.has(id))throw Error('LOCATIONCHECK trả mã không hợp lệ hoặc trùng: '+id);
-  const c=sutGpsExistingCoords(row);
-  if(c.has)found.set(id,{LAT:c.lat,LON:c.lon});
+  if(!wanted.has(id)||map.has(id))throw Error('Flow trả mã xung đột không hợp lệ: '+id);
+  const coords=sutGpsExistingCoords(row);
+  if(!coords.has)throw Error('Flow trả thiếu tọa độ cũ của '+id);
+  map.set(id,{LAT:coords.lat,LON:coords.lon});
  }
- // Cập nhật trạng thái từng địa điểm vừa kiểm tra, không giả định đã biết toàn bộ danh mục.
- for(const id of wanted){if(found.has(id))sutGpsExisting[mode].set(id,found.get(id));else sutGpsExisting[mode].delete(id);}
- if(state.screen==='gps'&&sutGpsMode===mode)sutAtmPickerRender(false,true);
- return found;
+ const acknowledged=new Set((payload.data.overwriteIds||[]).map(String));
+ if([...map.keys()].every(id=>acknowledged.has(id)))throw Error('Flow vẫn yêu cầu xác nhận các mã đã được duyệt; kiểm tra lại logic overwriteIds ở backend.');
+ // Chỉ cập nhật trạng thái cho các mã thật sự có tọa độ. Không coi phần còn lại là chưa lưu nếu chưa đồng bộ đủ.
+ for(const [id,coords] of map)sutGpsExisting[mode].set(id,coords);
+ return map;
 }
 
 let sutGpsFix=null;
@@ -2978,26 +2978,59 @@ function sutGpsClearAfterResponse(action){
 async function sutGpsSendPayload(){
  if(!sutGpsAuthorized()||!sutGpsPayload||sutGpsBusy)return;
  const token=sutGpsRequestToken,payload=sutGpsPayload,count=payload.data.items.length;
- const action=payload.action,kind=action==='LOCATIONCN'?'CN/PGD':'ATM';
- sutGpsBusy=true;sutGpsSendState='sending';sutGpsSendMessage='ĐANG GỬI '+action+': '+count+' '+kind+' đến HTTP chung. Chưa có xác nhận SharePoint.';
+ const action=payload.action,mode=action==='LOCATIONCN'?'CN':'ATM',kind=mode==='CN'?'CN/PGD':'ATM';
+ sutGpsBusy=true;sutGpsSendState='checking';
+ sutGpsSendMessage='ĐANG KIỂM TRA '+count+' '+kind+' VÀ GHI NẾU AN TOÀN…\nFlow sẽ kiểm tra tất cả mã trước khi MERGE; nếu đã có tọa độ sẽ hỏi xác nhận, chưa ghi đè.';
  sutGpsRender();sutAtmPickerRender();
  try{
-  const r=await fetch(SUT_HTTP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
-  const responseText=await r.text();let res=null;try{res=JSON.parse(responseText)}catch(e){}
-  if(!r.ok)throw Error('Flow HTTP '+r.status+': '+(res?.message||responseText||r.statusText).slice(0,240));
-   if(token!==sutGpsRequestToken||!sutGpsAuthorized())return;
+  // Mỗi lần lặp là một request LOCATION/LOCATIONCN; không cần LOCATIONCHECK.
+  // Không mở khóa giao diện giữa hai lần request để tránh đổi danh sách/mode giữa chừng.
+  for(let attempt=0;attempt<=count;attempt++){
+   if(token!==sutGpsRequestToken||!sutGpsAuthorized()||state.screen!=='gps'||mode!==sutGpsMode)return;
+   const r=await fetch(SUT_HTTP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
+   const responseText=await r.text();let res=null;try{res=JSON.parse(responseText)}catch(e){}
+   if(!r.ok)throw Error('Flow HTTP '+r.status+': '+(res?.message||responseText||r.statusText).slice(0,240));
+   if(token!==sutGpsRequestToken||!sutGpsAuthorized()||state.screen!=='gps'||mode!==sutGpsMode)return;
+   if(res?.preflightFailed===true){
+    if(res?.success!==false||Number(res?.updatedCount)!==0)throw Error('Flow báo lỗi kiểm tra nhưng updatedCount khác 0; kiểm tra lại backend.');
+    const bad=sutGpsArray(mode==='CN'?res.failedMAPGDs:res.failedATMIDs).map(String);
+    sutGpsSendState='failed';
+    sutGpsSendMessage='FLOW DỪNG TRƯỚC KHI GHI: Có mã không tìm thấy, bị trùng hoặc lỗi kiểm tra SharePoint.\nKhông MERGE bất kỳ điểm nào. '+(bad.length?'Mã cần kiểm tra: '+bad.join(', '):'Kiểm tra Run History để xem lỗi cụ thể.')+'\nDanh sách đã chọn được giữ nguyên.';
+    return;
+   }
+   const conflicts=sutGpsPreflightConflicts(res,payload);
+   if(conflicts){
+    sutGpsSendState='confirm-required';
+    sutGpsSendMessage='Flow đã kiểm tra '+count+' '+kind+'. Có '+conflicts.size+' điểm đã lưu cần xác nhận ghi đè. Chưa có điểm nào được ghi trong lượt kiểm tra này.';
+    sutGpsRender();
+    const consent=await sutGpsConfirmModal(mode,[...conflicts.keys()],sutGpsFix,conflicts);
+    if(token!==sutGpsRequestToken||!sutGpsAuthorized()||state.screen!=='gps'||mode!==sutGpsMode)return;
+    if(!consent){
+     sutGpsSendState='cancelled';sutGpsSendMessage='Đã hủy ghi đè. Theo xác nhận của Flow, không có điểm nào được MERGE ở lượt kiểm tra vừa rồi. Danh sách vẫn được giữ để xem lại.';
+     return;
+    }
+    const approved=new Set((payload.data.overwriteIds||[]).map(String));
+    for(const id of conflicts.keys())approved.add(id);
+    payload.data.overwriteConfirmed=true;
+    payload.data.overwriteIds=[...approved];
+    payload.data.statusCheckedAt=new Date().toISOString();
+    payload.requestId=action+'-'+sutUUID();
+    sutGpsSendState='checking';
+    sutGpsSendMessage='Đã xác nhận '+conflicts.size+' điểm. Đang kiểm tra lại và ghi '+count+' '+kind+' qua '+action+'…';
+    sutGpsRender();
+    continue;
+   }
    const report=sutGpsResponseDetails(res,payload);
    sutGpsSendMessage=report.text;
    sutGpsSendState=report.full?'confirmed':report.completed?'partial':'failed';
-   // Xóa danh sách thuộc đúng loại chỉ KHI đã nhận phản hồi xác định được mọi mã;
-   // nếu không xác định do lỗi HTTP hoặc Response thiếu chi tiết thì giữ để kiểm tra.
    if(report.completed){
-    const mode=action==='LOCATIONCN'?'CN':'ATM';
-    for(const id of report.successIds){sutGpsExisting[mode].set(id,{LAT:payload.data.items[0]?.LAT,LON:payload.data.items[0]?.LON});}
+    for(const id of report.successIds)sutGpsExisting[mode].set(id,{LAT:payload.data.items[0]?.LAT,LON:payload.data.items[0]?.LON});
     sutGpsClearAfterResponse(action);
-    // Đã xác nhận từng mã từ Response LOCATION/LOCATIONCN: cập nhật trực tiếp bộ nhớ.
-    // Không GET ALL sau SAVE; người dùng chỉ đồng bộ toàn danh mục khi bấm nút riêng.
+    // Không GET ALL sau SAVE; người dùng chỉ tải toàn bộ khi chủ động bấm ĐỒNG BỘ.
    }
+   return;
+  }
+  throw Error('Backend liên tục phát sinh xung đột mới; đã dừng để tránh gửi lặp.');
  }catch(e){if(token===sutGpsRequestToken&&sutGpsAuthorized()){
   sutGpsSendState='failed';sutGpsSendMessage='GỬI '+action+' CHƯA ĐƯỢC XÁC NHẬN: '+String(e.message||e)+'\nKiểm tra requestId trong lịch sử Flow trước khi gửi lại.';
  }}finally{if(token===sutGpsRequestToken){sutGpsBusy=false;sutGpsRender();sutAtmPickerRender();}}
@@ -3017,7 +3050,7 @@ function sutGpsConfirmModal(mode,selected,fix,existing){
   const overlay=$('sutGpsOverwriteOverlay');if(!overlay){resolve(false);return;}
   const kind=mode==='CN'?'CN/PGD':'ATM',oldIds=selected.filter(id=>existing.has(id));
   const newCount=selected.length-oldIds.length;
-  const warning=oldIds.length?'CẢNH BÁO: '+oldIds.length+' địa điểm đã được thu thập tọa độ. Nếu chọn ĐỒNG Ý GHI ĐÈ, tọa độ mới sẽ thay thế LAT/LONG cũ của các địa điểm này. Chỉ đồng ý khi chắc chắn bạn đang đứng đúng vị trí.':'Các địa điểm được chọn chưa có tọa độ theo dữ liệu SharePoint vừa kiểm tra.';
+  const warning=oldIds.length?'Flow đã kiểm tra toàn bộ địa điểm được chọn và CHƯA GHI bản ghi nào trong lượt này. Có '+oldIds.length+' địa điểm đã có LAT/LONG. Nếu đồng ý, Flow sẽ kiểm tra lại rồi ghi đè các mã này. Chỉ xác nhận khi chắc chắn GPS đúng vị trí.':'Các địa điểm được chọn chưa có tọa độ theo kết quả kiểm tra của Flow.';
   const lineList=selected.map(id=>{
    const previous=existing.get(id);
    const old=previous?'Tọa độ hiện tại: LAT '+E(previous.LAT??'trống')+' · LON '+E(previous.LON??'trống'):'Chưa có tọa độ';
@@ -3040,7 +3073,7 @@ function sutGpsConfirmChoice(agree){
  const done=sutGpsDialogResolve;sutGpsDialogResolve=null;done(!!agree);
 }
 function sutGpsLocate(){
- // Không yêu cầu mật khẩu GPS; giữ nguyên xác nhận trước khi gửi HTTP.
+ // V9.16.25: lần đầu gửi LOCATION/LOCATIONCN trực tiếp. Flow kiểm tra toàn bộ mã trước khi MERGE.
  if(sutGpsBusy)return;
  const mode=sutGpsMode,cn=mode==='CN',kind=cn?'CN/PGD':'ATM',action=cn?'LOCATIONCN':'LOCATION';
  const selected=[...sutGpsSelected()].sort(sutGpsCodeCompare);
@@ -3051,39 +3084,23 @@ function sutGpsLocate(){
  sutGpsFix=null;sutGpsPayload=null;sutGpsSendState='locating';
  sutGpsSendMessage='Đang lấy tọa độ hiện tại của điện thoại. Vui lòng cấp quyền vị trí…';sutGpsBusy=true;
  sutAtmPickerOpen=(state.screen==='gps');sutAtmPickerRender();sutGpsRender();
- navigator.geolocation.getCurrentPosition(async p=>{
+ navigator.geolocation.getCurrentPosition(p=>{
   if(token!==sutGpsRequestToken||!sutGpsAuthorized()||observer!==sutObserver()||mode!==sutGpsMode)return;
   const f={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy,ts:p.timestamp||Date.now()};
   if(!Number.isFinite(f.accuracy)||f.accuracy<0){
    sutGpsBusy=false;sutGpsSendState='failed';sutGpsSendMessage='Sai số GPS không hợp lệ. Vui lòng thử lại.';sutGpsRender();sutAtmPickerRender();return;
   }
   sutGpsFix=f;
-  sutGpsSendState='checking';
-  sutGpsSendMessage='Đã lấy được GPS. Đang kiểm tra nhanh '+selected.length+' '+kind+' đã chọn (không tải toàn bộ danh mục)…';
-  sutGpsRender();
-  let selectedExisting;try{selectedExisting=await sutGpsCheckSelected(mode,selected);}catch(e){
-   sutGpsBusy=false;sutGpsSendState='failed';
-   sutGpsSendMessage='Không thể kiểm tra nhanh các địa điểm đã chọn: '+String(e?.message||e)+'\nKhông gửi để tránh ghi đè ngoài ý muốn.';
-   sutGpsRender();sutAtmPickerRender();return;
-  }
-  if(token!==sutGpsRequestToken||state.screen!=='gps'||mode!==sutGpsMode)return;
-  const oldIds=selected.filter(id=>selectedExisting.has(id));
-  const agreed=await sutGpsConfirmModal(mode,selected,f,selectedExisting);
-  if(token!==sutGpsRequestToken||state.screen!=='gps'||mode!==sutGpsMode)return;
-  if(!agreed){
-   sutGpsBusy=false;sutGpsSendState='cancelled';sutGpsSendMessage='Đã hủy xác nhận. Không gửi '+action+' lên SharePoint.';
-   sutGpsRender();sutAtmPickerRender();return;
-  }
   try{
    sutGpsPayload=sutGpsBuildPayload(f,selected,observer,mode);
-   sutGpsPayload.data.overwriteConfirmed=oldIds.length>0;
-   sutGpsPayload.data.overwriteIds=oldIds;
-   sutGpsPayload.data.statusCheckedAt=new Date().toISOString();
+   sutGpsPayload.data.overwriteConfirmed=false;
+   sutGpsPayload.data.overwriteIds=[];
   }catch(e){
    sutGpsBusy=false;sutGpsSendState='failed';sutGpsSendMessage='Không tạo được dữ liệu '+action+': '+String(e.message||e);
    sutGpsRender();sutAtmPickerRender();return;
   }
-  sutGpsBusy=false;sutGpsSendState='draft';sutGpsSendMessage='Đã xác nhận. Đang chuẩn bị gửi '+selected.length+' '+kind+' qua HTTP chung…';
+  sutGpsBusy=false;
+  sutGpsSendState='checking';sutGpsSendMessage='GPS đã lấy thành công. Đang gửi '+action+' để kiểm tra toàn bộ '+selected.length+' '+kind+' trước khi ghi…';
   sutGpsRender();sutAtmPickerRender();void sutGpsSendPayload();
  },err=>{
   if(token!==sutGpsRequestToken)return;
@@ -5218,7 +5235,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.24';
+ const CURRENT_HUB_VERSION='9.16.25';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';

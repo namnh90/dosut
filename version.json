@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.24",
-  "message": "GPS: thêm nút XUẤT EXCEL theo bộ lọc và tìm kiếm hiện hữu trên tab ATM hoặc CN/PGD; xuất đầy đủ mã, địa chỉ/tên đơn vị, LAT/LONG và trạng thái lưu. Dùng kết quả đồng bộ đã có, không gọi lại LOCATIONSTATUS; giữ số 0 đầu ATMID. Các tính năng SUT, LOCATIONCHECK, ghi đè giữ nguyên."
+  "version": "9.16.25",
+  "message": "GPS ghi theo 1 luồng LOCATION/LOCATIONCN: backend preflight tất cả mã trước khi MERGE; nếu đã có tọa độ thì response requiresConfirmation và conflictItems, chưa ghi bất cứ điểm nào; user xác nhận mới gửi lại. Không còn LOCATIONCHECK. Giữ radio, LOCATIONSTATUS thủ công và xuất Excel theo bộ lọc."
 }
