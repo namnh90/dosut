@@ -1528,16 +1528,7 @@ button.mini.sut-attention-action:focus-visible{outline:3px solid #057e59;outline
 .sut-atm-picker-help button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:720px){.sut-gps-mode-tabs button{font-size:12px;padding:9px 5px;min-height:48px}.sut-atm-search-list{max-height:min(47vh,420px)}}
 
-/* V9.16.10: Chỉ hiển thị công cụ GPS sau khi BTK nhập đúng mật khẩu */
-.sut-gps-lock{background:linear-gradient(120deg,#f8fafc,#edf6f2)}
-.sut-gps-unlock-row{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
-.sut-gps-unlock-row input{flex:1 1 220px;min-width:0;max-width:100%;min-height:46px}
-.sut-gps-unlock-row button{flex:0 1 auto;min-height:46px}
-.sut-gps-gate-message{margin-top:8px;font-size:13px;font-weight:700;min-height:0}
-.sut-gps-gate-message:not(:empty){padding:5px 0}
-.sut-gps-gate-message.error{color:#b32338}
-.sut-gps-lock-back{border:1px solid #b9d7c6;background:#fff;color:#075b42;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800}
-@media(max-width:480px){.sut-gps-unlock-row button{flex:1 1 100%}}
+/* V9.16.21: Trang GPS mở trực tiếp, không có ô mật khẩu. */
 </style>
 <style id="sut-v91618-summary-stop">
 /* V9.16.19: tổng hợp mã bước và xác nhận STOP thiếu thông tin */
@@ -1560,9 +1551,8 @@ button.mini.sut-attention-action:focus-visible{outline:3px solid #057e59;outline
 /* V9.16.19 — GPS is an independent, fullscreen workspace (same interaction pattern as saved lists). */
 .sut-gps-tile{background:linear-gradient(125deg,#189c90,#075f72)!important;border:1px solid #147a7e!important;box-shadow:0 5px 15px #073c2840!important}
 .sut-gps-page{position:fixed;inset:0;z-index:55;display:flex;align-items:stretch;justify-content:center;padding:14px;background:linear-gradient(135deg,#e8f6ee,#eef7fa);overflow:hidden}
-.sut-gps-page .sut-gps-lock{width:min(620px,100%);margin:auto;padding:24px;border-radius:18px;background:#fff;box-shadow:0 16px 44px #0c422726}
 .sut-gps-page .sut-gps-workspace{width:min(1480px,100%);height:100%;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid #d2e6d8;border-radius:17px;overflow:hidden;box-shadow:0 12px 30px #11472c18}
-.sut-gps-page .sut-gps-workspace[hidden],.sut-gps-page .sut-gps-lock[hidden]{display:none!important}
+.sut-gps-page .sut-gps-workspace[hidden]{display:none!important}
 .sut-gps-workspace-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;background:#eff8f3;border-bottom:1px solid #d4e7db}
 .sut-gps-workspace-head h2{font-size:clamp(16px,1.6vw,20px);color:#075c42;margin:0;line-height:1.35}
 .sut-gps-workspace-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -1581,7 +1571,6 @@ button.mini.sut-attention-action:focus-visible{outline:3px solid #057e59;outline
 @media (min-width:950px){.tiles:has(.sut-gps-tile){grid-template-columns:repeat(3,minmax(0,1fr));max-width:1050px}}
 @media(max-width:720px){
  .sut-gps-page{padding:0;background:#fff}
- .sut-gps-page .sut-gps-lock{width:100%;max-width:none;margin:0;border:0;border-radius:0;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:20px}
  .sut-gps-page .sut-gps-workspace{width:100%;border:0;border-radius:0;box-shadow:none}
  .sut-gps-workspace-head{padding:10px 11px;align-items:flex-start}
  .sut-gps-workspace-head h2{font-size:15px}
@@ -2555,7 +2544,7 @@ function home(){if(isReason())return;go('start')}
 function button(label,action,cls='primary',extra=''){const visualLabel=String(label).replace(/^←\s*/, '<span class="sut-nav-triangle sut-nav-left" aria-hidden="true"></span> ').replace(/\s*→$/, ' <span class="sut-nav-triangle sut-nav-right" aria-hidden="true"></span>');return `<button type="button" class="${cls}" data-action="${action}" ${extra}>${visualLabel}</button>`}
 function render(){const app=$('app');$('navBack').classList.toggle('hidden',state.screen==='start');$('navHome').classList.toggle('hidden',state.screen==='start');
  if(state.screen==='start')app.innerHTML=startScreen();
-  else if(state.screen==='gps')app.innerHTML=sutGpsScreen();
+  else if(state.screen==='gps'){sutAtmPickerOpen=true;app.innerHTML=sutGpsScreen();}
  else if(state.screen==='profile')app.innerHTML=profileScreen();
  else if(state.screen==='process')app.innerHTML=processScreen();
  else if(state.screen==='l1')app.innerHTML=l1Screen();
@@ -2600,40 +2589,19 @@ function sutGpsList(){return sutGpsIsCN()?SUT_CN_GPS_INDEX:SUT_ATM_GPS_INDEX;}
 function sutGpsVisible(){return sutGpsIsCN()?sutCnVisible:sutAtmVisible;}
 function sutGpsSetVisible(n){if(sutGpsIsCN())sutCnVisible=n;else sutAtmVisible=n;}
 let sutGpsFix=null;
-// Mật khẩu mở khóa chỉ trong RAM của trang, không lưu session hay SharePoint.
-let sutGpsUnlocked=false;
-const SUT_GPS_PASSWORD_SHA256='bada289fe8f068c3999d2c2d211f69d0cee004d22ca5794b64ad2a59fadc4b17';
-function sutBtkGpsAllowed(){return true;} // V9.16.19: thẻ GPS dành cho mọi user, phải nhập mật khẩu.
-function sutGpsAuthorized(){return sutGpsUnlocked;}
+// V9.16.21: GPS mở trực tiếp cho mọi người dùng; xác nhận ghi vẫn nằm trước HTTP LOCATION/LOCATIONCN.
+function sutBtkGpsAllowed(){return true;}
+function sutGpsAuthorized(){return true;}
 function sutGpsResetAccess(){
- sutGpsUnlocked=false;sutGpsFix=null;sutGpsRequestToken++;sutGpsBusy=false;
+ sutGpsFix=null;sutGpsRequestToken++;sutGpsBusy=false;
  sutGpsPayload=null;sutGpsSendState='';sutGpsSendMessage='';
  sutAtmSelected.clear();sutCnSelected.clear();sutAtmQuery='';sutCnQuery='';
  sutAtmPickerOpen=false;sutAtmVisible=90;sutCnVisible=90;sutGpsMode='ATM';
 }
 function sutGpsUpdateVisibility(){
- const allowed=true;
- const gate=$('sutBtkGpsGate'),box=$('sutBtkGpsBox');
- if(gate)gate.hidden=!allowed||sutGpsUnlocked;
- if(box)box.hidden=!allowed||!sutGpsUnlocked;
+ const box=$('sutBtkGpsBox');
+ if(box)box.hidden=false;
 }
-async function sutGpsUnlock(){
-const input=$('sutGpsPassword'),message=$('sutGpsGateMsg'),button=$('sutGpsUnlockButton');
- if(!input||!message)return;
- const pass=input.value;
- if(!pass){message.textContent='Vui lòng nhập mật khẩu.';message.classList.add('error');return;}
- input.value='';if(button)button.disabled=true;
- message.classList.remove('error');message.textContent='Đang kiểm tra mật khẩu…';
- try{
-  if(!globalThis.crypto?.subtle)throw Error('Cần mở trang qua HTTPS để kiểm tra mật khẩu.');
-  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass));
-  const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-  if(hex!==SUT_GPS_PASSWORD_SHA256){message.classList.add('error');message.textContent='Mật khẩu không đúng.';return;}
-  sutGpsUnlocked=true;sutAtmPickerOpen=true;sutGpsUpdateVisibility();sutAtmPickerRender();sutGpsRender();
- }catch(e){message.classList.add('error');message.textContent=String(e.message||'Không kiểm tra được mật khẩu.');}
- finally{if(button)button.disabled=false;}
-}
-function sutGpsLock(){sutGpsResetAccess();sutGpsUpdateVisibility();}
 function sutGpsSetMode(mode){
  if(!sutGpsAuthorized()||sutGpsBusy||!['ATM','CN'].includes(mode)||mode===sutGpsMode)return;
  sutGpsMode=mode;sutAtmPickerOpen=(state.screen==='gps');sutGpsRequestToken++;
@@ -2813,7 +2781,7 @@ function sutGpsRender(){
  output.dataset.status=['failed','partial'].includes(sutGpsSendState)?'error':sutGpsSendState;
 }
 function sutGpsLocate(){
- if(!sutGpsAuthorized())return alertMsg('Cần mở khóa công cụ GPS trước.');
+ // Không yêu cầu mật khẩu GPS; giữ nguyên xác nhận trước khi gửi HTTP.
  if(sutGpsBusy)return;
  const mode=sutGpsMode,cn=mode==='CN',kind=cn?'CN/PGD':'ATM',action=cn?'LOCATIONCN':'LOCATION';
  const selected=[...sutGpsSelected()].sort(sutGpsCodeCompare);
@@ -2865,16 +2833,9 @@ function sutGpsOpen(){
 function sutGpsScreen(){
  const cn=sutGpsIsCN();
  return `<section class="sut-gps-page" aria-label="Công cụ lấy tọa độ ATM hoặc CN/PGD">
- <div id="sutBtkGpsGate" class="sut-gps-box sut-gps-lock" ${sutGpsUnlocked?'hidden':''}>
-  <div class="rowflex"><h2 class="title" style="margin:0">🔐 MỞ KHÓA CÔNG CỤ ĐỊNH VỊ</h2><button type="button" class="secondary" data-action="sutGpsExit">← QUAY LẠI</button></div>
-  <p class="sut-gps-note">Mọi người dùng có thể truy cập thẻ này. Nhập mật khẩu để mở bảng chọn ATM / CN-PGD; mỗi lần tải lại trang phải mở khóa lại.</p>
-  <label for="sutGpsPassword">MẬT KHẨU ĐỊNH VỊ</label>
-  <div class="sut-gps-unlock-row"><input id="sutGpsPassword" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Nhập mật khẩu" aria-label="Mật khẩu định vị"><button type="button" class="primary" id="sutGpsUnlockButton" data-action="sutGpsUnlock">🔓 MỞ KHÓA</button></div>
-  <div id="sutGpsGateMsg" class="sut-gps-gate-message" role="status" aria-live="polite"></div>
- </div>
- <div id="sutBtkGpsBox" class="sut-gps-workspace" ${sutGpsUnlocked?'':'hidden'}>
+ <div id="sutBtkGpsBox" class="sut-gps-workspace">
   <div class="sut-gps-workspace-head"><h2 id="sutGpsModeTitle">📍 LẤY TỌA ĐỘ ${cn?'CN / PGD':'ATM'}</h2>
-   <div class="sut-gps-workspace-nav"><button type="button" class="secondary" data-action="sutGpsExit" ${sutGpsBusy?'disabled':''}>← QUAY LẠI</button><button type="button" class="sut-gps-lock-back" data-action="sutGpsLock" ${sutGpsBusy?'disabled':''}>🔒 KHÓA</button></div>
+   <div class="sut-gps-workspace-nav"><button type="button" class="secondary" data-action="sutGpsExit" ${sutGpsBusy?'disabled':''}>← QUAY LẠI</button></div>
   </div>
   <div id="sutGpsAtmMulti" class="sut-atm-picker">${sutAtmPickerHTML()}</div>
   <div class="sut-gps-fixed-bottom">
@@ -2903,7 +2864,7 @@ function startScreen(){return `<section class="screen"><div class="hero"><div cl
 <button class="tile tile-d" data-action="manual"><span>${icon.custom}</span><span><strong>ĐO TỰ NHẬP</strong><small>Tự khai báo quy trình, thao tác L2 và thực hiện đo</small></span></button>
 <button class="tile tile-b" data-action="viewSaved"><span>${icon.saved}</span><span><strong>DANH SÁCH MẪU ĐO</strong><small>Các kết quả đã STOP</small><span class="count">${state.records.length} mẫu · ${warningRecordsCount()} cảnh báo</span></span></button>
 <button class="tile tile-c" data-action="viewPending">${state.runs.length?`<span class="sut-pending-chat" aria-hidden="true"><span class="sut-pending-chat-icon">●</span> Có mẫu đang pending!</span>`:''}<span>${icon.pending}</span><span><strong>MẪU ĐANG PENDING</strong><small>Những phiên đang tính thời gian</small><span class="count">${state.runs.length} phiên</span></span></button>
- <button class="tile sut-gps-tile" data-action="sutGpsOpen"><span aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M24 42S9 27 9 19a15 15 0 0 1 30 0c0 8-15 23-15 23Z"/><circle cx="24" cy="19" r="5"/></svg></span><span><strong>LẤY TỌA ĐỘ ĐỊA ĐIỂM</strong><small>Chọn nhiều ATM hoặc CN/PGD · xác nhận ghi SharePoint</small><span class="count">🔐 Có mật khẩu</span></span></button>
+ <button class="tile sut-gps-tile" data-action="sutGpsOpen"><span aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M24 42S9 27 9 19a15 15 0 0 1 30 0c0 8-15 23-15 23Z"/><circle cx="24" cy="19" r="5"/></svg></span><span><strong>LẤY TỌA ĐỘ ĐỊA ĐIỂM</strong><small>Chọn nhiều ATM hoặc CN/PGD · xác nhận ghi SharePoint</small><span class="count">📍 ATM · CN/PGD</span></span></button>
  </div>${sutAdminVerified?`<div class="sut-dash-shortcut"><button type="button" class="sut-dash-shortcut-btn" data-action="sutDashboard" title="Dashboard SUT theo toàn bộ dữ liệu Admin lấy từ SharePoint">
  <span class="sut-dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span>
  <span><strong>DASHBOARD</strong><small>Quản trị · phân tích dữ liệu SUT</small><b>${sutAdminRecords.length.toLocaleString('vi-VN')} mẫu Admin GET</b></span>
@@ -4810,7 +4771,7 @@ function tick(){
  if(net)net.textContent=clock(c.net);
  if(hold)hold.textContent=clock(c.hold);
 }
-function act(action,el){if(isReason()&&action!=='saveReason'&&action!=='saveActionReason'&&action!=='cancelReasonModal')return;if(state.screen==='review'){if(action==='info')return sutReviewInfo();if(action==='viewHolds')return sutReviewHolds();if(action==='sutReviewBack')return sutReviewBack();if(!['closeModal'].includes(action))return;}switch(action){case'sutGpsOpen':sutGpsOpen();break;case'sutGpsExit':sutGpsExit();break;case'sutGpsUnlock':void sutGpsUnlock();break;case'sutGpsLock':sutGpsLock();break;case'sutGpsLocate':sutGpsLocate();break;case'sutGpsSetMode':sutGpsSetMode(el.dataset.mode);break;case'sutAtmPickerToggle':sutAtmPickerToggle();break;case'sutAtmPick':sutAtmPick(el.dataset.id);break;case'sutAtmClear':sutAtmClear();break;case'sutExportOtherByJD':sutExportOtherByJD();break;case'new':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('profile');break;case'manual':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('manual');break;case'profileNext':if(setProfileFromForm()){state.process='';go('process')}break;case'chooseProcess':{state.process=el.dataset.value;const selected=roleData().find(x=>x.processCode===state.process);if(selected)ensureSession(selected);state.l1='';go('l1');break;}case'chooseL1':state.l1=groups()[Number(el.dataset.index)]||'';go('l2');break;case'chooseStep':{const s=DATA.find(x=>x.id===el.dataset.id);state.parallelPair=null;state.stepId=s?.id||'';state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');break;}case'chooseParallelStep':{const s=DATA.find(x=>x.id===el.dataset.id);if(!s||!parallelMappedSteps(s).length){alertMsg('Không có bước KN/chứng kiểm tương ứng để ghép đo.');break;}state.parallelPair=null;state.stepId=s.id;state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');if(!pending.length)openParallelSetup();else alertMsg('Đang có mẫu chưa STOP. Hãy kết thúc hoặc tiếp tục mẫu đó trước khi mở cấu hình song song.');break;}case'manualNext':setManualFromForm();break;case'start':start();break;case'stop':stop();break;case'sutStopConfirmSave':sutStopConfirmSave();break;case'sutStopReturnToInputs':sutStopReturnToInputs();break;case'hold':hold();break;case'discard':discard();break;case'info':infoModal();break;case'viewSaved':viewSaved(state.screen==='measure');break;case'sutDashboard':if(sutAdminVerified)sutDashboard();else sutAskAdmin();break;case'sutDashMenuSelect':sutDashboardChoosePanel(el.dataset.panel);break;case'sutDashExportProcessed':sutDashExportProcessed();break;case'sutStepExportDownload':sutStepExportDownload();break;case'sutDashSaveVolume':sutDashSaveVolume();break;case'sutDashDrill':sutDashboardDrill(el);break;case'viewPending':viewPending(state.screen==='measure');break;case'viewHolds':viewHolds(state.screen==='measure');break;case'recordHolds':viewRecordHolds(el.dataset.id);break;case'saveReason':saveReason();break;case'saveActionReason':saveActionReason(el);break;case'cancelReasonModal':cancelReasonModal();break;case'editExtra':editRecordExtra(el.dataset.id);break;case'saveExtraEdit':saveExtraEdit(el.dataset.id);break;case'closeModal':closeModal();break;case'clearDate':state.date='';save();if(state.modalScope==='holds')viewHolds();else viewSaved(listScopedToL2);break;case'saveCode':break;case'editManual':editManual(el.dataset.id);break;case'saveManualEdit':saveManualEdit(el.dataset.id);break;case'backToSaved':viewSaved(listScopedToL2);break;case'backToPending':viewPending(listScopedToL2);break;case'endSession':endSession();break;case'sutConfirmEndSession':sutConfirmEndSession();break;case'deleteRecord':deleteRecord(el.dataset.id);break;case'resume':resume(el.dataset.id);break;case'clearListExportDate':state.exportDate='';save();viewSaved(listScopedToL2);break;case'clearExportDate':state.exportDate='';save();render();break;case'export':exportExcel();break;case'sutBridgeExport':sutBridgeExport();break;case'sutBridgeChoose':sutBridgeChoose();break;case'sutBridgeCancel':sutBridgeClose();break;case'sutBridgeVerify':void sutBridgeVerify();break;case'sutBridgeSend':void sutBridgeSend();break;case'sutBridgeReceiptDownload':sutBridgeReceiptDownload();break;case'sutBridgeReceiptChoose':sutBridgeReceiptChoose();break;case'sutClearLocal':sutClearLocal();break;case'sutRetry':void sutRetryWithLoading();break;case'sutGet':void sutGetRemote();break;case'sutAdminConfirm':sutAdminConfirm();break;case'sutViewAdmin':viewAdmin();break;case'sutAdminExport':sutAdminExport();break;case'sutReportOpen':sutReportOpen();break;case'sutReportExport':void sutReportExport();break;case'sutViewDetail':sutViewDetail(el.dataset.id);break;case'sutReviewBack':sutReviewBack();break;case'openParallelSetup':openParallelSetup();break;case'saveParallelSetup':saveParallelSetup();break;case'removeParallelSetup':removeParallelSetup();break;case'parallelStartAll':parallelStartAll();break;case'parallelStopAll':parallelStopAll();break;case'parallelHoldAll':parallelHoldAll();break;case'sutClearSearch':sutClearSearch();break;case'sutViewCards':sutSetListView('cards');break;case'sutViewTable':sutSetListView('table');break;case'sutPagePrev':sutMovePage(-1);break;case'sutPageNext':sutMovePage(1);break;}}
+function act(action,el){if(isReason()&&action!=='saveReason'&&action!=='saveActionReason'&&action!=='cancelReasonModal')return;if(state.screen==='review'){if(action==='info')return sutReviewInfo();if(action==='viewHolds')return sutReviewHolds();if(action==='sutReviewBack')return sutReviewBack();if(!['closeModal'].includes(action))return;}switch(action){case'sutGpsOpen':sutGpsOpen();break;case'sutGpsExit':sutGpsExit();break;case'sutGpsLocate':sutGpsLocate();break;case'sutGpsSetMode':sutGpsSetMode(el.dataset.mode);break;case'sutAtmPickerToggle':sutAtmPickerToggle();break;case'sutAtmPick':sutAtmPick(el.dataset.id);break;case'sutAtmClear':sutAtmClear();break;case'sutExportOtherByJD':sutExportOtherByJD();break;case'new':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('profile');break;case'manual':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('manual');break;case'profileNext':if(setProfileFromForm()){state.process='';go('process')}break;case'chooseProcess':{state.process=el.dataset.value;const selected=roleData().find(x=>x.processCode===state.process);if(selected)ensureSession(selected);state.l1='';go('l1');break;}case'chooseL1':state.l1=groups()[Number(el.dataset.index)]||'';go('l2');break;case'chooseStep':{const s=DATA.find(x=>x.id===el.dataset.id);state.parallelPair=null;state.stepId=s?.id||'';state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');break;}case'chooseParallelStep':{const s=DATA.find(x=>x.id===el.dataset.id);if(!s||!parallelMappedSteps(s).length){alertMsg('Không có bước KN/chứng kiểm tương ứng để ghép đo.');break;}state.parallelPair=null;state.stepId=s.id;state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');if(!pending.length)openParallelSetup();else alertMsg('Đang có mẫu chưa STOP. Hãy kết thúc hoặc tiếp tục mẫu đó trước khi mở cấu hình song song.');break;}case'manualNext':setManualFromForm();break;case'start':start();break;case'stop':stop();break;case'sutStopConfirmSave':sutStopConfirmSave();break;case'sutStopReturnToInputs':sutStopReturnToInputs();break;case'hold':hold();break;case'discard':discard();break;case'info':infoModal();break;case'viewSaved':viewSaved(state.screen==='measure');break;case'sutDashboard':if(sutAdminVerified)sutDashboard();else sutAskAdmin();break;case'sutDashMenuSelect':sutDashboardChoosePanel(el.dataset.panel);break;case'sutDashExportProcessed':sutDashExportProcessed();break;case'sutStepExportDownload':sutStepExportDownload();break;case'sutDashSaveVolume':sutDashSaveVolume();break;case'sutDashDrill':sutDashboardDrill(el);break;case'viewPending':viewPending(state.screen==='measure');break;case'viewHolds':viewHolds(state.screen==='measure');break;case'recordHolds':viewRecordHolds(el.dataset.id);break;case'saveReason':saveReason();break;case'saveActionReason':saveActionReason(el);break;case'cancelReasonModal':cancelReasonModal();break;case'editExtra':editRecordExtra(el.dataset.id);break;case'saveExtraEdit':saveExtraEdit(el.dataset.id);break;case'closeModal':closeModal();break;case'clearDate':state.date='';save();if(state.modalScope==='holds')viewHolds();else viewSaved(listScopedToL2);break;case'saveCode':break;case'editManual':editManual(el.dataset.id);break;case'saveManualEdit':saveManualEdit(el.dataset.id);break;case'backToSaved':viewSaved(listScopedToL2);break;case'backToPending':viewPending(listScopedToL2);break;case'endSession':endSession();break;case'sutConfirmEndSession':sutConfirmEndSession();break;case'deleteRecord':deleteRecord(el.dataset.id);break;case'resume':resume(el.dataset.id);break;case'clearListExportDate':state.exportDate='';save();viewSaved(listScopedToL2);break;case'clearExportDate':state.exportDate='';save();render();break;case'export':exportExcel();break;case'sutBridgeExport':sutBridgeExport();break;case'sutBridgeChoose':sutBridgeChoose();break;case'sutBridgeCancel':sutBridgeClose();break;case'sutBridgeVerify':void sutBridgeVerify();break;case'sutBridgeSend':void sutBridgeSend();break;case'sutBridgeReceiptDownload':sutBridgeReceiptDownload();break;case'sutBridgeReceiptChoose':sutBridgeReceiptChoose();break;case'sutClearLocal':sutClearLocal();break;case'sutRetry':void sutRetryWithLoading();break;case'sutGet':void sutGetRemote();break;case'sutAdminConfirm':sutAdminConfirm();break;case'sutViewAdmin':viewAdmin();break;case'sutAdminExport':sutAdminExport();break;case'sutReportOpen':sutReportOpen();break;case'sutReportExport':void sutReportExport();break;case'sutViewDetail':sutViewDetail(el.dataset.id);break;case'sutReviewBack':sutReviewBack();break;case'openParallelSetup':openParallelSetup();break;case'saveParallelSetup':saveParallelSetup();break;case'removeParallelSetup':removeParallelSetup();break;case'parallelStartAll':parallelStartAll();break;case'parallelStopAll':parallelStopAll();break;case'parallelHoldAll':parallelHoldAll();break;case'sutClearSearch':sutClearSearch();break;case'sutViewCards':sutSetListView('cards');break;case'sutViewTable':sutSetListView('table');break;case'sutPagePrev':sutMovePage(-1);break;case'sutPageNext':sutMovePage(1);break;}}
 function onChange(e){const el=e.target;
  if(el.hasAttribute('data-dashboard-filter')){sutDashboardCascade(el.id);return}
 
@@ -4839,9 +4800,6 @@ function onChange(e){const el=e.target;
 $('navBack').onclick=back;$('navHome').onclick=home;$('modalClose').onclick=closeModal;
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay')&&!isReason())closeModal()});
 document.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target?.id==='sutGpsPassword'){
-  e.preventDefault();void sutGpsUnlock();return;
- }
  if(e.key==='Enter'&&e.target?.id==='sutAdminPasswordInput'){
   e.preventDefault();
   if(!sutGetBusy)sutAdminConfirm();
@@ -4984,7 +4942,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.20';
+ const CURRENT_HUB_VERSION='9.16.21';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';

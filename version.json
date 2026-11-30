@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.20",
-  "message": "Sửa bảng tổng hợp và Excel theo Đơn vị / Nhóm user / Quy trình / Mã bước: SUT từng mẫu = (Tổng thời gian thực hiện - TOÀN BỘ HOLD) / SL. SUT TB là trung bình các SUT mẫu hợp lệ, SUT MAX là cao nhất. Thêm sheet chi tiết đối soát; giữ các chức năng khác."
+  "version": "9.16.21",
+  "message": "Bỏ màn yêu cầu mật khẩu tại thẻ LẤY TỌA ĐỘ ĐỊA ĐIỂM; mọi user mở trực tiếp danh sách ATM/CN-PGD và lấy GPS. Giữ xác nhận trước khi gửi LOCATION/LOCATIONCN qua HTTP chung, danh sách chọn nhiều, SUT và Dashboard không thay đổi."
 }
