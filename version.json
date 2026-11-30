@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.25",
-  "message": "GPS ghi theo 1 luồng LOCATION/LOCATIONCN: backend preflight tất cả mã trước khi MERGE; nếu đã có tọa độ thì response requiresConfirmation và conflictItems, chưa ghi bất cứ điểm nào; user xác nhận mới gửi lại. Không còn LOCATIONCHECK. Giữ radio, LOCATIONSTATUS thủ công và xuất Excel theo bộ lọc."
+  "version": "9.16.27",
+  "message": "GPS mobile: cố định nút Lấy tọa độ cuối màn, danh sách có chiều cao tối thiểu và vùng cuộn riêng; nhóm radio Tất cả/Chưa lưu/Đã lưu, Đồng bộ trạng thái và Xuất Excel đặt trong Collapse/Expand. Giữ nguyên LOCATION/LOCATIONCN, đồng bộ thủ công, xuất Excel và các nghiệp vụ SUT."
 }
