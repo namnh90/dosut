@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.38",
-  "message": "Sửa lỗi cú pháp làm màn hình trắng trong V9.16.37. Giữ thiết kế SVG và thông báo GPS dạng toast góc màn hình."
+  "version": "9.16.40",
+  "message": "GPS: tự cập nhật danh sách chọn và bộ tìm kiếm khi tên/địa chỉ lưu thành công; giữ tên đã xác nhận sau khi tải lại HTML; đồng bộ tên SharePoint thông qua LOCATIONSTATUS hiện có."
 }
