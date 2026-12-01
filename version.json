@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.31",
-  "message": "V9.16.31: Admin danh sach full-height, bo loc an mac dinh chi mo khi bam nut LOC, Bang/The trong thanh cong cu, bang cuon doc lap, phan trang co dinh. Admin GET pageSize 5000 (can dong bo Flow $top=5000). Giu GET user va GPS, buoc NQCN13.1."
+  "version": "9.16.38",
+  "message": "Sửa lỗi cú pháp làm màn hình trắng trong V9.16.37. Giữ thiết kế SVG và thông báo GPS dạng toast góc màn hình."
 }
