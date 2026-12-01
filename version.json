@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.40",
-  "message": "GPS: tự cập nhật danh sách chọn và bộ tìm kiếm khi tên/địa chỉ lưu thành công; giữ tên đã xác nhận sau khi tải lại HTML; đồng bộ tên SharePoint thông qua LOCATIONSTATUS hiện có."
+  "version": "9.16.43",
+  "message": "Sửa icon play và tọa độ, đổi HDSD/Offline sang nền trắng viền màu, bubble QT-L1-L2 có màu và chuyển động, tăng tương thích font tiếng Việt."
 }
