@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.47",
-  "message": "Ưu tiên không gian danh sách; thu gọn bộ lọc cho danh sách mẫu đã lưu, Pending, lịch sử HOLD, Dashboard, Admin và GPS; giữ nguyên 450 bước QT/L1/L2 và cập nhật Location."
+  "version": "9.16.48",
+  "message": "Cập nhật quy trình Nộp/Rút NHNN theo thaydoiqt12.xlsx: thay cũ NNHNN08/09, thêm NNHNN01.1, NNHNN10, RNHNN09/10, cập nhật L1/L2; giữ nguyên các quy trình khác."
 }
