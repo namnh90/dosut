@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.44",
-  "message": "Sửa phân vai KSV ở ATM 10.2/13.4/19.2/20.2, 15.5 sang KSV ATM; danh sách GPS điện thoại cao dòng, cuộn và xem đầy đủ tên/địa chỉ."
+  "version": "9.16.46",
+  "message": "Khôi phục toàn bộ danh mục QT/L1/L2 và phân vai trước thay đổi KSV (450 bước của V9.16.43); giữ nguyên Location mobile và các cải tiến tới V9.16.45."
 }
