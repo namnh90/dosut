@@ -2655,25 +2655,13 @@ function sutEnqueue(action,r,status){
  const data=sutSnapshot(r,status);
  const q=sutQueueRead();
  let expectedRevision=data.Revision-1;
- // STOP chứa toàn bộ dữ liệu HOLD và kết quả cuối cùng. Những SYNC chưa được
- // gửi không cần phát lại, vì chúng là snapshot trung gian của cùng RunID.
- // KHÔNG bỏ START, không bỏ request đang trên đường tới Flow.
- if(action==='STOP'){
-  const earlier=q.filter(x=>x.runId===r.id);
-  const remain=earlier.filter(x=>x.action!=='SYNC'||x.requestId===sutActiveRequestId);
-  const removed=earlier.filter(x=>x.action==='SYNC'&&x.requestId!==sutActiveRequestId);
-  if(removed.length){
-   const firstExpected=Number(removed[0].expectedRevision);
-   const ack=sutAckRevision(r.id);
-   const lastInFlightOrQueued=remain[remain.length-1];
-   expectedRevision=lastInFlightOrQueued?Number(lastInFlightOrQueued.data?.Revision||0):ack||((Number.isFinite(firstExpected)&&firstExpected>=0)?firstExpected:data.Revision-1);
-   for(let i=q.length-1;i>=0;i--)if(removed.some(x=>x.requestId===q[i].requestId))q.splice(i,1);
-  }else if(remain.length){
-   expectedRevision=Number(remain[remain.length-1].data?.Revision||expectedRevision);
-  }else{
-   expectedRevision=sutAckRevision(r.id)||expectedRevision;
-  }
- }
+ // V9.16.55: BẢO TOÀN HOLD: không xóa các SYNC khi STOP được tạo.
+ // Bản ghi HOLD bắt đầu/kết thúc giữ nguyên thứ tự trước STOP.
+ // START chỉ được loại khỏi queue SAU KHI GET xác nhận RunID đã có trên SharePoint.
+ // Request cuối của cùng RunID phụ thuộc Revision trước đó; worker xử lý tuần tự.
+ const earlier=q.filter(x=>x.runId===r.id);
+ if(earlier.length)expectedRevision=Number(earlier[earlier.length-1].data?.Revision||expectedRevision);
+ else expectedRevision=Math.max(sutAckRevision(r.id),expectedRevision);
  const entry={action,requestId:sutUUID(),syncEpoch:SUT_SYNC_EPOCH,runId:r.id,sessionId:r.sessionId||'',expectedRevision,data};
  q.push(entry);sutQueueWrite(q);save();
  sutHttpStatus='Đang gửi '+action+'…';sutStatusRefresh();void sutFlush();
@@ -2739,112 +2727,140 @@ function sutVerifyObserver(item,remote){
  const remoteEpoch=String(row.SyncEpoch||json._syncEpoch||json.syncEpoch||'');
  if(remoteEpoch && remoteEpoch!==SUT_SYNC_EPOCH)throw Error('Dữ liệu khác đợt đồng bộ, không được sửa');
 }
+// V9.16.55 — no BATCH_SYNC. Parallel lanes by RunID, ordered requests in each lane.
+// All lanes are launched at once; browser/Flow manage transport concurrency.
+// A failed lane never blocks a different RunID.
+// NO request is deleted until independently acknowledged or verified on SharePoint.
+let sutFlushRerun=false;
 async function sutFlush(){
- if(sutHttpSending||!navigator.onLine)return;
+ if(sutHttpSending)return
+ if(!navigator.onLine)return;
  sutHttpSending=true;
- const blockedRuns=new Set(),remoteByObserver=new Map();
- let sent=0,acknowledged=0,failed=0,firstError='',queuedDuringFlush=false;
- try{
-  const pendingIds=sutQueueRead().map(x=>x.requestId);
-  for(const requestId of pendingIds){
-   const q=sutQueueRead(),item=q.find(x=>x.requestId===requestId);
+ sutFlushRerun=false;
+ const snapshot=sutQueueRead();
+ const lanes=new Map(),observerLookups=new Map();
+ for(const entry of snapshot){
+  const runKey=String(entry.runId||'__missing_run__');
+  if(!lanes.has(runKey))lanes.set(runKey,[]);
+  lanes.get(runKey).push(entry.requestId);
+ }
+ const stats={sent:0,already:0,failed:0,firstError:'',done:0,total:lanes.size};
+ function statusUpdate(){
+  sutHttpStatus='Đồng bộ '+stats.done+'/'+stats.total+' RunID · ghi '+stats.sent+' · đã có '+stats.already+' · lỗi '+stats.failed;
+  sutStatusRefresh();
+ }
+ async function getRemote(observer,force){
+  const k=observer.toLocaleLowerCase('vi-VN');
+  if(force) return await sutBridgeFetchRuns(observer);
+  if(!observerLookups.has(k))observerLookups.set(k,sutBridgeFetchRuns(observer));
+  return await observerLookups.get(k);
+ }
+ async function lane(runKey,requestIds){
+  let failed=false;
+  for(const requestId of requestIds){
+   // Queue may change while another lane is processing or a user takes a measurement.
+   const current=sutQueueRead();
+   const item=current.find(x=>x.requestId===requestId);
    if(!item)continue;
-   if(item.syncEpoch!==SUT_SYNC_EPOCH||item.data?.SyncEpoch!==SUT_SYNC_EPOCH){
-    sutHttpStatus='Đã khóa request khác đợt dữ liệu; không gửi lên SharePoint.';sutStatusRefresh();continue;
+   // If an earlier request arrived for this RunID during processing, do not overtake it.
+   if(current.some(x=>x.runId===item.runId&&x.requestId!==requestId&&current.indexOf(x)<current.indexOf(item))){
+    failed=true;break;
    }
-   const runKey=String(item.runId||'__missing_run__');
-   if(blockedRuns.has(runKey))continue;
-   if(q.some(x=>x.runId===item.runId&&x.requestId!==item.requestId&&q.indexOf(x)<q.indexOf(item))){blockedRuns.add(runKey);continue}
    try{
+    if(item.syncEpoch!==SUT_SYNC_EPOCH||item.data?.SyncEpoch!==SUT_SYNC_EPOCH)
+     throw Error('Khác đợt dữ liệu; không gửi');
+    const action=String(item.action||'').toUpperCase();
+    if(!['START','SYNC','STOP','UPDATE','DELETE'].includes(action))throw Error('Action không được hỗ trợ: '+action);
     sutStopTimeIntact(item);
     const observer=String(item.data?.NguoiDoLuong||'').trim();
-    if(!observer)throw Error('Thiếu người đo trong request');
-    // Cache the first per-observer GET to avoid one GET per START. For STOP
-    // always perform a fresh GET just before POST (last-write terminal rule).
-    const observerKey=observer.toLocaleLowerCase('vi-VN');
-    if(!remoteByObserver.has(observerKey)||item.action==='STOP'){
-     const lookup=await sutBridgeFetchRuns(observer);
-     remoteByObserver.set(observerKey,lookup);
-    }
-    const remote=remoteByObserver.get(observerKey).get(item.runId)||null;
+    if(!observer)throw Error('Thiếu người đo');
+    // STARTs on the same observer share one GET; after any non-START use a fresh GET.
+    // This also lets STOP identify existing rows and avoids unnecessary START POSTs.
+    const all=await getRemote(observer,action!=='START');
+    const remote=all.get(item.runId)||null;
     sutVerifyObserver(item,remote);
     const status=String(remote?.status||'').toUpperCase();
     const terminal=['STOPPED','CANCELLED','DELETED'].includes(status);
-    const action=String(item.action||'').toUpperCase();
     if(action==='START'&&remote){
-     // START's purpose (create a row for this RunID) is already fulfilled.
-     // Do not POST again, particularly never regress a terminal row.
-     sutAckQueuedRequest(item,remote,'START_EXISTS_ON_SHAREPOINT');acknowledged++;continue;
+     sutAckQueuedRequest(item,remote,'START_EXISTS_ON_SHAREPOINT');stats.already++;continue;
     }
     if(action==='STOP'){
-     if(!remote)throw Error('STOP không có RunID trên SharePoint; giữ request');
+     if(!remote)throw Error('STOP không có RunID trên SharePoint; cần START trước');
      if(status==='STOPPED'){
-      let d=null;try{d=JSON.parse(item.data.DataJSON||'{}')}catch{}
-      const intended=Date.parse(d?.stopUTC||'');
-      const actual=sutRemoteStopInstant(remote);
-      if(!Number.isFinite(intended)||actual===null||actual!==intended)throw Error('SharePoint đã STOPPED nhưng thời điểm STOP khác/không xác minh được; giữ request để đối soát');
-      sutAckQueuedRequest(item,remote,'STOP_ALREADY_MATCHED');acknowledged++;continue;
+      const detail=JSON.parse(item.data.DataJSON||'{}');
+      const intended=Date.parse(detail.stopUTC||'');
+      if(!Number.isFinite(intended)||sutRemoteStopInstant(remote)!==intended)
+       throw Error('SharePoint STOPPED với giờ khác; không ghi đè');
+      sutAckQueuedRequest(item,remote,'STOP_ALREADY_MATCHED');stats.already++;continue;
      }
-     if(status==='DELETED'||status==='CANCELLED')throw Error('SharePoint đã kết thúc bằng '+status+'; KHÔNG ghi đè');
-     if(status!=='RUNNING'&&status!=='HOLD')throw Error('Trạng thái SharePoint không xác định: '+(status||'trống'));
+     if(status!=='RUNNING'&&status!=='HOLD')throw Error('Không được STOP trạng thái server '+(status||'không xác định'));
     }else if(terminal){
-     // Never send any old RUNNING/HOLD/START/UPDATE over a terminal record.
-     if(['SYNC','HOLD'].includes(action)){
-      sutAckQueuedRequest(item,remote,'OBSOLETE_INTERMEDIATE_AFTER_TERMINAL');acknowledged++;continue;
+     if(action==='SYNC'){
+      // Intermediate HOLD was already subsumed by terminal STOP on server.
+      // Preserve end state. Never regress to RUNNING/HOLD.
+      sutAckQueuedRequest(item,remote,'SYNC_OBSOLETE_AFTER_TERMINAL');stats.already++;continue;
      }
-     throw Error('SharePoint đã '+status+'; chặn request '+action+' để bảo vệ trạng thái cuối');
+     if(action==='UPDATE'&&status==='STOPPED'){
+      // UPDATE after STOP is allowed, handled by existing backend UPDATE logic.
+     }else if(action==='DELETE'&&status!=='DELETED'&&status!=='CANCELLED'){
+      // DELETE after STOP is allowed, handled by existing backend DELETE logic.
+     }else if(action==='DELETE'&&(status==='DELETED'||status==='CANCELLED')){
+      sutAckQueuedRequest(item,remote,'ALREADY_DELETED');stats.already++;continue;
+     }else throw Error('SharePoint đã '+status+'; chặn request '+action);
     }
-    if(action!=='START'&&!remote)throw Error('Chưa có RunID trên SharePoint, không thể '+action);
+    if(action!=='START'&&!remote)throw Error('RunID chưa tồn tại trên SharePoint; không gửi '+action);
     let outbound=item;
     if(action==='STOP'&&remote){
-     // STOP wins over intermediate RUNNING/HOLD revisions. Maintain the
-     // original immutable STOP snapshot and UTC; only adjust revision metadata
-     // when the server moved ahead through intermediate SYNCs.
      const serverRev=Number(remote.revision)||0;
      const nextRev=Math.max(Number(item.data?.Revision)||0,serverRev+1);
      if(serverRev!==Number(item.expectedRevision)||nextRev!==Number(item.data?.Revision)){
       const newData={...item.data,Revision:nextRev};
-      let details=null;try{details=JSON.parse(newData.DataJSON||'{}')}catch{}
-      if(!details||details.status!=='STOPPED')throw Error('STOP DataJSON không hợp lệ');
-      details._syncRevision=nextRev;
-      newData.DataJSON=JSON.stringify(details);
+      const details=JSON.parse(newData.DataJSON||'{}');
+      if(details?.status!=='STOPPED')throw Error('DataJSON STOP không hợp lệ');
+      details._syncRevision=nextRev;newData.DataJSON=JSON.stringify(details);
       outbound={...item,expectedRevision:serverRev,data:newData};
       sutStopTimeIntact(outbound);
      }
     }
+    // One in-flight per RunID. Other RunIDs execute concurrently.
     sutActiveRequestId=item.requestId;
     const res=await fetch(SUT_HTTP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(outbound),cache:'no-store'});
     const raw=await res.text();let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch{}
-    if(!sutResponseAccepted(outbound,parsed,res.ok))throw Error('HTTP '+res.status+(parsed?.message?' · '+parsed.message:raw?' · '+raw.slice(0,180):' · Flow chưa trả success=true'));
-    // STOP is only ACKed after a fresh SharePoint GET verifies both the
-    // terminal status and the original STOP timestamp (including milliseconds).
-    // If Flow completed but GET is stale/unavailable, preserve the queue; a
-    // later retry will recognize an already-matched STOP without writing twice.
+    if(!sutResponseAccepted(outbound,parsed,res.ok))throw Error('HTTP '+res.status+(parsed?.message?' · '+parsed.message:raw?' · '+raw.slice(0,160):' · thiếu success=true'));
+    // STOP: ACK only after the exact immutable stopUTC is confirmed on SharePoint.
     if(action==='STOP'){
-     const confirmed=(await sutBridgeFetchRuns(observer)).get(item.runId)||null;
+     const confirmed=(await getRemote(observer,true)).get(item.runId)||null;
      sutVerifyObserver(item,confirmed);
-     const expectedTime=Date.parse(JSON.parse(item.data.DataJSON||'{}').stopUTC||'');
-     if(confirmed?.status!=='STOPPED'||sutRemoteStopInstant(confirmed)!==expectedTime)
-      throw Error('Flow trả success nhưng GET SharePoint chưa xác nhận STOPPED và giờ STOP gốc; giữ request để kiểm tra tiếp');
-     remoteByObserver.set(observerKey,new Map([[item.runId,confirmed]]));
+     const expected=Date.parse(JSON.parse(item.data.DataJSON||'{}').stopUTC||'');
+     if(confirmed?.status!=='STOPPED'||sutRemoteStopInstant(confirmed)!==expected)
+      throw Error('Flow báo thành công nhưng GET chưa xác nhận STOPPED và giờ STOP gốc');
     }
-    sutAckQueuedRequest(item,{revision:outbound.data.Revision},'FLOW_CONFIRMED_AND_VERIFIED');sent++;
+    sutAckQueuedRequest(item,{revision:outbound.data.Revision},'FLOW_CONFIRMED_AND_VERIFIED');stats.sent++;
     try{localStorage.setItem(SUT_HTTP_LAST_KEY,JSON.stringify({action:item.action,runId:item.runId,at:new Date().toISOString(),httpStatus:res.status,response:parsed,revision:outbound.data.Revision}))}catch{}
    }catch(e){
-    failed++;blockedRuns.add(runKey);
-    const detail=String(e.message||e).slice(0,175);
-    if(!firstError)firstError=item.action+' · '+runKey+' · '+detail;
-    sutHttpStatus='Chưa đồng bộ '+item.action+' ('+runKey+'): '+detail;
-    console.error('SUT HTTP '+item.action+' / '+runKey,e);
+    failed=true;stats.failed++;
+    const detail=String(e?.message||e).slice(0,170);
+    if(!stats.firstError)stats.firstError=item.action+' · '+runKey+' · '+detail;
+    console.error('SUT lane '+runKey+' / '+item.action,e);
+    break; // Stop this RunID only; all other lanes continue.
    }finally{sutActiveRequestId='';sutStatusRefresh()}
   }
-  queuedDuringFlush=sutQueueRead().some(x=>!pendingIds.includes(x.requestId));
-  const remaining=sutQueueRead().length;
-  if(!failed)sutHttpStatus=remaining?'Đã gửi '+sent+', xác nhận đã có '+acknowledged+'; còn '+remaining+' chờ':'Đã đồng bộ/xác nhận tất cả request';
-  else sutHttpStatus='LỖI: '+firstError+' | Gửi '+sent+'; xác nhận đã có '+acknowledged+'; lỗi '+failed+'; còn '+remaining+' chờ (không tự xóa)';
+  stats.done++;statusUpdate();
+  return !failed;
+ }
+ try{
+  statusUpdate();
+  // Launch ALL independent RunIDs together: 45 RunIDs => 45 lanes concurrently.
+  await Promise.allSettled([...lanes].map(([runKey,ids])=>lane(runKey,ids)));
+  const rest=sutQueueRead().length;
+  sutHttpStatus=stats.failed
+   ?'LỖI: '+stats.firstError+' | Đã gửi '+stats.sent+', đã có '+stats.already+', lỗi '+stats.failed+', còn '+rest+' request'
+   :rest?'Đã gửi '+stats.sent+', xác nhận đã có '+stats.already+'; còn '+rest+' request mới/chờ':'Đã đồng bộ/xác nhận tất cả request';
  }finally{
   sutActiveRequestId='';sutHttpSending=false;sutStatusRefresh();
-  if(queuedDuringFlush)setTimeout(()=>void sutFlush(),0);
+  // Requests created during flush are handled in a follow-up pass.
+  if(sutFlushRerun||sutQueueRead().some(x=>!snapshot.some(y=>y.requestId===x.requestId)))
+   setTimeout(()=>void sutFlush(),0);
  }
 }
 async function sutRetryWithLoading(){
@@ -6225,7 +6241,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.53';
+ const CURRENT_HUB_VERSION='9.16.55';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';

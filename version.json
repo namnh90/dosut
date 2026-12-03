@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.52",
-  "message": "Bổ sung ô nhập huynq0.ho để xuất JSON chỉ gồm HTTP request còn pending của đúng người đo trong queue trên trình duyệt hiện tại; không xuất toàn bộ local và không tự gửi/xóa request."
+  "version": "9.16.55",
+  "message": "Gửi đồng thời mọi RunID độc lập; mỗi RunID tuần tự START/SYNC(HOLD/RUNNING)/STOP/UPDATE/DELETE. Bỏ START khi SharePoint đã có RunID. Bảo toàn HOLD, STOP UTC gốc, GET xác minh; không BATCH_SYNC, không Flow/List mới."
 }
