@@ -481,14 +481,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .sut-btk-15-panel .sut-adv-table-wrap{max-width:100%;overflow:auto}
 @media(max-width:720px){.sut-btk-15-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sut-btk-15-metrics strong{font-size:20px}}
 
-/* V9.16.52: temporary read-only pending queue audit */
-.sut-pending-audit{grid-column:1/-1;background:#f1f7fc;border:1.5px solid #b9d6e9;border-radius:12px;padding:12px;margin-top:8px;width:100%;min-width:0}
-.sut-pending-audit label{color:#135781;font-weight:900;font-size:12px;margin-bottom:8px}
-.sut-pending-audit-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.sut-pending-audit-row input{flex:1 1 220px;min-width:0;max-width:400px;min-height:44px}
-.sut-pending-audit .sut-pending-audit-btn{background:#145e9b!important;color:white!important;border:1px solid #145e9b!important;min-height:44px!important;flex:1 1 220px}
-.sut-pending-audit small{display:block;margin-top:8px;line-height:1.5;color:#47667b;font-size:12px}
-@media(max-width:600px){.sut-pending-audit-row input,.sut-pending-audit-row button{flex:1 1 100%;max-width:none}}
+
 </style>
 <style id="sut-readable-responsive-v981">
 /* Typography and touch sizes scale without causing mobile zoom or clipped icons. */
@@ -2431,7 +2424,6 @@ function sutClearLocal(){
 }
 function sutStatusHTML(){return `<div class="sut-sync-panel">${sutOldQueueSize()?`<div class="alert" style="margin-bottom:8px">Có ${sutOldQueueSize()} yêu cầu đồng bộ từ đợt cũ đang được cách ly trên máy. Chúng KHÔNG tự gửi lên SharePoint mới.</div>`:''}<span id="sutHttpStatus">${E(sutHttpStatus)} · ${sutQueueRead().length} yêu cầu chờ gửi</span><button type="button" class="mini" data-action="sutRetry">GỬI LẠI DỮ LIỆU CHƯA ĐỒNG BỘ</button><button type="button" class="mini sut-clear-button" data-action="sutClearLocal">XÓA DỮ LIỆU THỪA CÒN SÓT CỦA PHIÊN BẢN OFFLINE CŨ</button>
  <details class="sut-offline-panel" hidden aria-hidden="true"><summary class="sut-offline-trigger" title="Công cụ mất kết nối Internet"><span class="sut-no-wifi" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 5.2A17.6 17.6 0 0 1 12 4.8a17.5 17.5 0 0 1 10 3.1"/><path d="M2 8a17.5 17.5 0 0 1 3.5-1.9"/><path d="M5.5 12a11 11 0 0 1 3.1-1.5"/><path d="M13.5 10.5A11 11 0 0 1 18.5 12"/><path d="M9 16a5 5 0 0 1 5.8-.4"/><path d="M12 20h.01"/></svg></span><b class="sut-offline-label">KHÔNG CÓ INTERNET? <span class="sut-offline-subtitle">CHUYỂN JSON OFFLINE</span></b><span class="sut-offline-chevron" aria-hidden="true">${uiIcon('chevronDown')}</span></summary><div class="sut-offline-content"><strong>CÔNG CỤ TRUYỀN DỮ LIỆU NGOẠI TUYẾN</strong><p>Máy không có mạng: xuất JSON. Máy có mạng: nhập JSON, kiểm tra trùng RunID/Revision rồi xác nhận. Không tự gửi chỉ vì vừa chọn file.</p><div class="sut-bridge-controls"><button type="button" class="mini sut-bridge-export" data-action="sutBridgeExport">${iconText('download','XUẤT JSON CHƯA ĐỒNG BỘ')}</button><button type="button" class="mini sut-bridge-import" data-action="sutBridgeChoose">${iconText('upload','NHẬP JSON & KIỂM TRA TRÙNG')}</button><button type="button" class="mini sut-bridge-receipt-btn" data-action="sutBridgeReceiptChoose">${iconText('check','NHẬP BIÊN NHẬN ĐÃ GỬI')}</button></div></div></details>
- <div class="sut-pending-audit" aria-label="Xuất request đang chờ của huynq0.ho"><label for="sutPendingAuditUser">KIỂM TRA REQUEST CHỜ GỬI (CHỈ HUYNQ0.HO)</label><div class="sut-pending-audit-row"><input type="text" id="sutPendingAuditUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập chính xác huynq0.ho"><button type="button" class="mini sut-pending-audit-btn" data-action="sutPendingAuditExport">XUẤT JSON REQUEST ĐANG PENDING</button></div><small>Chỉ đọc các request CHƯA được xác nhận trong hàng đợi đồng bộ của trình duyệt này, lọc đúng người đo huynq0.ho; không xuất toàn bộ mẫu đo, không gửi Flow, không xóa request. Không thể lấy queue trên một thiết bị khác chỉ bằng cách nhập username.</small></div>
  <input type="file" id="sutBridgeFileInput" accept=".json,application/json" style="display:none" aria-label="Chọn file JSON đồng bộ SUT"><input type="file" id="sutBridgeReceiptInput" accept=".json,application/json" style="display:none" aria-label="Chọn biên nhận đồng bộ SUT"></div>`}
 
 // --- OFFLINE TRANSFER: no automatic send on import, no direct DB mutation. ---
@@ -2453,27 +2445,6 @@ function sutBridgeExport(){
  const name='SUT_CHUA_DONG_BO_'+new Date().toISOString().replace(/[.:]/g,'-')+'.json';
  try{sutBridgeDownload(name,JSON.stringify(pack,null,2));sutHttpStatus='Đã xuất '+q.length+' yêu cầu vào file JSON. Hàng đợi ở máy nguồn vẫn được giữ lại.';sutStatusRefresh()}
  catch(e){alertMsg('Không thể tạo file JSON: '+String(e.message||e))}
-}
-
-// V9.16.52 – Xuất chính xác HTTP requests đang pending của huynq0.ho trên THIẾT BỊ NÀY.
-// Không đọc state.records, không lấy SharePoint, không mutate queue.
-function sutPendingAuditExport(){
- const entered=(document.getElementById('sutPendingAuditUser')?.value||'').trim().toLowerCase();
- if(entered!=='huynq0.ho'){
-  alertMsg('Phải nhập chính xác huynq0.ho để xuất hàng đợi của người đo này.');return;
- }
- let queue;
- try{const raw=localStorage.getItem(SUT_HTTP_QUEUE_KEY)||'[]';queue=JSON.parse(raw);if(!Array.isArray(queue))throw Error('Queue không phải array');}
- catch(e){alertMsg('Hàng đợi HTTP bị lỗi định dạng JSON: '+String(e.message||e));return;}
- const target='huynq0.ho';
- const belonging=queue.filter(x=>String(x?.data?.NguoiDoLuong||'').trim().toLowerCase()===target);
- const unknown=queue.filter(x=>!String(x?.data?.NguoiDoLuong||'').trim());
- const unrelated=queue.length-belonging.length-unknown.length;
- const counts={};for(const req of belonging){const k=String(req.action||'UNKNOWN');counts[k]=(counts[k]||0)+1;}
- const payload={kind:'SUT_PENDING_QUEUE_AUDIT_V1',app:'SUT_UNIFIED',readOnly:true,exportedAt:new Date().toISOString(),sourceOrigin:location.origin,queueKey:SUT_HTTP_QUEUE_KEY,requestedObserver:target,summary:{totalQueueOnDevice:queue.length,matchedPendingRequests:belonging.length,distinctRunIds:new Set(belonging.map(x=>x.runId)).size,actions:counts,unattributedRequestsExcluded:unknown.length,otherObserversExcluded:unrelated},requests:structuredFallback(belonging)};
- if(!belonging.length){alertMsg('Không tìm thấy request pending của huynq0.ho trên trình duyệt này. Tổng queue '+queue.length+'; không xác định người đo '+unknown.length+'. Không thay đổi dữ liệu.');return;}
- try{sutBridgeDownload('SUT_PENDING_huynq0_ho_'+new Date().toISOString().replace(/[.:]/g,'-')+'.json',JSON.stringify(payload,null,2));alertMsg('Đã tải '+belonging.length+' request pending / '+payload.summary.distinctRunIds+' RunID. Các request khác không được xuất. Hàng đợi giữ nguyên.');}
- catch(e){alertMsg('Không xuất được JSON: '+String(e.message||e));}
 }
 
 function sutBridgeReceiptChoose(){const input=sutBridgeText('sutBridgeReceiptInput');if(!input)return;input.value='';input.click()}
@@ -2741,65 +2712,139 @@ function sutStopTimeIntact(item){
 }
 // V9.6.9: Gửi theo thứ tự trên từng RunID, nhưng lỗi của một mẫu không khóa các mẫu khác.
 // Không loại bỏ request lỗi: giữ lại trong cache để điều tra/đồng bộ lại.
+// V9.16.53: SharePoint state is authoritative for ACK/ordering, while STOP is
+// terminal. Reconcile by RunID before sending; never turn terminal into RUNNING.
+function sutRemoteStopInstant(remote){
+ const row=remote?.item||{};let detail=null;
+ try{detail=typeof row.DataJSON==='string'?JSON.parse(row.DataJSON):row.DataJSON}catch{}
+ const t=detail?.stopUTC||detail?.stopLocal||null;
+ if(t&&Number.isFinite(Date.parse(t)))return Date.parse(t);
+ return null;
+}
+function sutAckQueuedRequest(item,remote,reason){
+ const q=sutQueueRead(),idx=q.findIndex(x=>x.requestId===item.requestId);
+ if(idx>=0){q.splice(idx,1);sutQueueWrite(q)}
+ sutRememberAck(item.runId,Math.max(Number(item.data?.Revision)||0,Number(remote?.revision)||0));
+ try{localStorage.setItem(SUT_HTTP_LAST_KEY,JSON.stringify({action:item.action,runId:item.runId,at:new Date().toISOString(),reason,remoteRevision:remote?.revision||null}))}catch{}
+}
+function sutVerifyObserver(item,remote){
+ const wanted=String(item.data?.NguoiDoLuong||'').trim().toLocaleLowerCase('vi-VN');
+ if(!wanted)throw Error('Request thiếu người đo; từ chối gửi khi chưa xác minh');
+ if(!remote)return;
+ const row=remote.item||{};let json={};try{json=typeof row.DataJSON==='string'?JSON.parse(row.DataJSON):row.DataJSON||{}}catch{}
+ const actual=String(row.NguoiDoLuong||json?.profile?.observer||'').trim().toLocaleLowerCase('vi-VN');
+ if(!actual||actual!==wanted)throw Error('RunID có trên SharePoint nhưng người đo không khớp; KHÔNG cập nhật');
+ const remoteRun=String(row.RunID||row.runId||json.id||json.runId||'');
+ if(remoteRun!==item.runId)throw Error('RunID server không khớp');
+ const remoteEpoch=String(row.SyncEpoch||json._syncEpoch||json.syncEpoch||'');
+ if(remoteEpoch && remoteEpoch!==SUT_SYNC_EPOCH)throw Error('Dữ liệu khác đợt đồng bộ, không được sửa');
+}
 async function sutFlush(){
  if(sutHttpSending||!navigator.onLine)return;
  sutHttpSending=true;
- const blockedRuns=new Set();
- let sent=0,failed=0,firstError='',queuedDuringFlush=false;
+ const blockedRuns=new Set(),remoteByObserver=new Map();
+ let sent=0,acknowledged=0,failed=0,firstError='',queuedDuringFlush=false;
  try{
-  // Mỗi lần flush chỉ duyệt những request đang có lúc bắt đầu.
-  // Không thử lặp vô hạn một request trả 404/409.
   const pendingIds=sutQueueRead().map(x=>x.requestId);
   for(const requestId of pendingIds){
-   const q=sutQueueRead();
-   const item=q.find(x=>x.requestId===requestId);
+   const q=sutQueueRead(),item=q.find(x=>x.requestId===requestId);
    if(!item)continue;
    if(item.syncEpoch!==SUT_SYNC_EPOCH||item.data?.SyncEpoch!==SUT_SYNC_EPOCH){
-    // Never send legacy records accidentally moved into the active queue.
-    sutHttpStatus='Đã khóa request khác đợt dữ liệu; không gửi lên SharePoint.';
-    sutStatusRefresh();
-    continue;
+    sutHttpStatus='Đã khóa request khác đợt dữ liệu; không gửi lên SharePoint.';sutStatusRefresh();continue;
    }
    const runKey=String(item.runId||'__missing_run__');
    if(blockedRuns.has(runKey))continue;
-   // Không gửi vượt một yêu cầu trước đó của cùng RunID.
-   if(q.some(x=>x.runId===item.runId&&x.requestId!==item.requestId&&q.indexOf(x)<q.indexOf(item))){
-    blockedRuns.add(runKey);continue;
-   }
+   if(q.some(x=>x.runId===item.runId&&x.requestId!==item.requestId&&q.indexOf(x)<q.indexOf(item))){blockedRuns.add(runKey);continue}
    try{
     sutStopTimeIntact(item);
+    const observer=String(item.data?.NguoiDoLuong||'').trim();
+    if(!observer)throw Error('Thiếu người đo trong request');
+    // Cache the first per-observer GET to avoid one GET per START. For STOP
+    // always perform a fresh GET just before POST (last-write terminal rule).
+    const observerKey=observer.toLocaleLowerCase('vi-VN');
+    if(!remoteByObserver.has(observerKey)||item.action==='STOP'){
+     const lookup=await sutBridgeFetchRuns(observer);
+     remoteByObserver.set(observerKey,lookup);
+    }
+    const remote=remoteByObserver.get(observerKey).get(item.runId)||null;
+    sutVerifyObserver(item,remote);
+    const status=String(remote?.status||'').toUpperCase();
+    const terminal=['STOPPED','CANCELLED','DELETED'].includes(status);
+    const action=String(item.action||'').toUpperCase();
+    if(action==='START'&&remote){
+     // START's purpose (create a row for this RunID) is already fulfilled.
+     // Do not POST again, particularly never regress a terminal row.
+     sutAckQueuedRequest(item,remote,'START_EXISTS_ON_SHAREPOINT');acknowledged++;continue;
+    }
+    if(action==='STOP'){
+     if(!remote)throw Error('STOP không có RunID trên SharePoint; giữ request');
+     if(status==='STOPPED'){
+      let d=null;try{d=JSON.parse(item.data.DataJSON||'{}')}catch{}
+      const intended=Date.parse(d?.stopUTC||'');
+      const actual=sutRemoteStopInstant(remote);
+      if(!Number.isFinite(intended)||actual===null||actual!==intended)throw Error('SharePoint đã STOPPED nhưng thời điểm STOP khác/không xác minh được; giữ request để đối soát');
+      sutAckQueuedRequest(item,remote,'STOP_ALREADY_MATCHED');acknowledged++;continue;
+     }
+     if(status==='DELETED'||status==='CANCELLED')throw Error('SharePoint đã kết thúc bằng '+status+'; KHÔNG ghi đè');
+     if(status!=='RUNNING'&&status!=='HOLD')throw Error('Trạng thái SharePoint không xác định: '+(status||'trống'));
+    }else if(terminal){
+     // Never send any old RUNNING/HOLD/START/UPDATE over a terminal record.
+     if(['SYNC','HOLD'].includes(action)){
+      sutAckQueuedRequest(item,remote,'OBSOLETE_INTERMEDIATE_AFTER_TERMINAL');acknowledged++;continue;
+     }
+     throw Error('SharePoint đã '+status+'; chặn request '+action+' để bảo vệ trạng thái cuối');
+    }
+    if(action!=='START'&&!remote)throw Error('Chưa có RunID trên SharePoint, không thể '+action);
+    let outbound=item;
+    if(action==='STOP'&&remote){
+     // STOP wins over intermediate RUNNING/HOLD revisions. Maintain the
+     // original immutable STOP snapshot and UTC; only adjust revision metadata
+     // when the server moved ahead through intermediate SYNCs.
+     const serverRev=Number(remote.revision)||0;
+     const nextRev=Math.max(Number(item.data?.Revision)||0,serverRev+1);
+     if(serverRev!==Number(item.expectedRevision)||nextRev!==Number(item.data?.Revision)){
+      const newData={...item.data,Revision:nextRev};
+      let details=null;try{details=JSON.parse(newData.DataJSON||'{}')}catch{}
+      if(!details||details.status!=='STOPPED')throw Error('STOP DataJSON không hợp lệ');
+      details._syncRevision=nextRev;
+      newData.DataJSON=JSON.stringify(details);
+      outbound={...item,expectedRevision:serverRev,data:newData};
+      sutStopTimeIntact(outbound);
+     }
+    }
     sutActiveRequestId=item.requestId;
-    const res=await fetch(SUT_HTTP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item),cache:'no-store'});
+    const res=await fetch(SUT_HTTP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(outbound),cache:'no-store'});
     const raw=await res.text();let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch{}
-    if(!sutResponseAccepted(item,parsed,res.ok)){
-     throw Error('HTTP '+res.status+(parsed?.message?' · '+parsed.message:raw?' · '+raw.slice(0,180):' · Flow chưa trả xác nhận success=true'));
+    if(!sutResponseAccepted(outbound,parsed,res.ok))throw Error('HTTP '+res.status+(parsed?.message?' · '+parsed.message:raw?' · '+raw.slice(0,180):' · Flow chưa trả success=true'));
+    // STOP is only ACKed after a fresh SharePoint GET verifies both the
+    // terminal status and the original STOP timestamp (including milliseconds).
+    // If Flow completed but GET is stale/unavailable, preserve the queue; a
+    // later retry will recognize an already-matched STOP without writing twice.
+    if(action==='STOP'){
+     const confirmed=(await sutBridgeFetchRuns(observer)).get(item.runId)||null;
+     sutVerifyObserver(item,confirmed);
+     const expectedTime=Date.parse(JSON.parse(item.data.DataJSON||'{}').stopUTC||'');
+     if(confirmed?.status!=='STOPPED'||sutRemoteStopInstant(confirmed)!==expectedTime)
+      throw Error('Flow trả success nhưng GET SharePoint chưa xác nhận STOPPED và giờ STOP gốc; giữ request để kiểm tra tiếp');
+     remoteByObserver.set(observerKey,new Map([[item.runId,confirmed]]));
     }
-    // A duplicate START must be acknowledged and dequeued so that the next
-    // queued STOP/HOLD request of the same RunID can proceed.
-    if(item.action==='START'&&(parsed?.exists===true||parsed?.alreadyExists===true)){
-      console.info('SUT START đã tồn tại trên SharePoint, xác nhận và đi tiếp:',item.runId);
-    }
-    const latest=sutQueueRead();const pos=latest.findIndex(e=>e.requestId===item.requestId);
-    if(pos!==-1){latest.splice(pos,1);sutQueueWrite(latest)}
-    sent++;sutRememberAck(item.runId,item.data?.Revision);
-    try{localStorage.setItem(SUT_HTTP_LAST_KEY,JSON.stringify({action:item.action,runId:item.runId,at:new Date().toISOString(),httpStatus:res.status,response:parsed}))}catch{}
+    sutAckQueuedRequest(item,{revision:outbound.data.Revision},'FLOW_CONFIRMED_AND_VERIFIED');sent++;
+    try{localStorage.setItem(SUT_HTTP_LAST_KEY,JSON.stringify({action:item.action,runId:item.runId,at:new Date().toISOString(),httpStatus:res.status,response:parsed,revision:outbound.data.Revision}))}catch{}
    }catch(e){
     failed++;blockedRuns.add(runKey);
     const detail=String(e.message||e).slice(0,175);
     if(!firstError)firstError=item.action+' · '+runKey+' · '+detail;
     sutHttpStatus='Chưa đồng bộ '+item.action+' ('+runKey+'): '+detail;
     console.error('SUT HTTP '+item.action+' / '+runKey,e);
-   }
-   sutActiveRequestId='';sutStatusRefresh();
+   }finally{sutActiveRequestId='';sutStatusRefresh()}
   }
   queuedDuringFlush=sutQueueRead().some(x=>!pendingIds.includes(x.requestId));
   const remaining=sutQueueRead().length;
-  if(!failed){sutHttpStatus=remaining?'Đã gửi '+sent+' yêu cầu; còn '+remaining+' yêu cầu chưa gửi':'Đã đồng bộ tất cả yêu cầu'}
-  else sutHttpStatus='LỖI: '+firstError+' | Đã gửi '+sent+'; '+failed+' request lỗi; còn '+remaining+' request chờ (không tự xóa)';
- }finally{sutActiveRequestId='';sutHttpSending=false;sutStatusRefresh();
-  // STOP/HOLD bấm nhanh trong lúc HTTP đang chạy phải tự tiếp tục gửi;
-  // đừng đợi người dùng bấm "GỬI LẠI DỮ LIỆU DO LỖI MẠNG CHƯA KỊP ĐỒNG BỘ LÊN SHAREPOINT". Không tự thử vô hạn các request đã lỗi.
-  if(typeof queuedDuringFlush!=='undefined'&&queuedDuringFlush)setTimeout(()=>void sutFlush(),0);
+  if(!failed)sutHttpStatus=remaining?'Đã gửi '+sent+', xác nhận đã có '+acknowledged+'; còn '+remaining+' chờ':'Đã đồng bộ/xác nhận tất cả request';
+  else sutHttpStatus='LỖI: '+firstError+' | Gửi '+sent+'; xác nhận đã có '+acknowledged+'; lỗi '+failed+'; còn '+remaining+' chờ (không tự xóa)';
+ }finally{
+  sutActiveRequestId='';sutHttpSending=false;sutStatusRefresh();
+  if(queuedDuringFlush)setTimeout(()=>void sutFlush(),0);
  }
 }
 async function sutRetryWithLoading(){
@@ -4885,11 +4930,11 @@ function sutDashBenchmarkPanel(stopped,baselineStopped){
  const excluded=visibleFlagged.filter(o=>!o.except).length;
  return `<section class="sut-adv-section sut-btk-15-panel">
  <h3>CHUẨN BTK THEO TỪNG MÃ BƯỚC · ĐỐI CHIẾU GAP 15%</h3>
- <p class="sut-adv-note">Tính trên mẫu BTK <b>STOPPED có SUT đơn vị hợp lệ</b>; nhóm theo <b>Đơn vị + Quy trình + JD + Mã bước</b>. MAX = mẫu BTK cao nhất; TB = trung bình cộng các mẫu BTK trong cùng nhóm. Đơn vị: phút/đơn vị tác nghiệp. Không lấy mẫu tự đo để tính chuẩn BTK.</p>
+ <p class="sut-adv-note">Tính trên mẫu BTK <b>STOPPED có SUT đơn vị hợp lệ</b>; nhóm theo <b>Đơn vị + Quy trình + JD + Mã bước</b>. Mỗi mẫu được tính SUT = (Tổng thời gian − HOLD) / SL hợp lệ trước khi tổng hợp. MAX = SUT/SL lớn nhất; TB = trung bình cộng SUT/SL của các mẫu BTK trong cùng nhóm. Đơn vị: phút/đơn vị tác nghiệp. Không lấy mẫu tự đo để tính chuẩn BTK.</p>
  <div class="sut-btk-15-controls"><div><label for="sutDashBtkMode">CHỌN CHUẨN SO SÁNH GAP 15%</label><select id="sutDashBtkMode" aria-label="Chọn chuẩn BTK để tính gap 15%"><option value="AVG" ${sutDashBtkMode==='AVG'?'selected':''}>Trung bình BTK (mặc định)</option><option value="MAX" ${sutDashBtkMode==='MAX'?'selected':''}>MAX BTK (cao nhất)</option></select></div><p><b>Công thức:</b> Vượt ngưỡng khi SUT tự đo &gt; 1,15 × chuẩn được chọn. GAP (%) = (SUT tự đo / chuẩn − 1) × 100. Lựa chọn cập nhật bảng Dashboard và Excel Dashboard; <b>không tự sửa quy tắc báo cáo ATM riêng hay dữ liệu SharePoint</b>.</p></div>
  <div class="sut-btk-15-metrics"><div><small>SỐ NHÓM MÃ BƯỚC CÓ CHUẨN BTK</small><strong>${baselines.length.toLocaleString('vi-VN')}</strong></div><div><small>VƯỢT 15% NẾU DÙNG TRUNG BÌNH</small><strong>${avgTotal.toLocaleString('vi-VN')}</strong></div><div><small>VƯỢT 15% NẾU DÙNG MAX</small><strong>${maxTotal.toLocaleString('vi-VN')}</strong></div><div><small>CẦN ĐO LẠI THEO LỰA CHỌN</small><strong>${excluded.toLocaleString('vi-VN')}</strong></div></div>
  <h3 style="margin:18px 0 8px">BẢNG SO SÁNH MAX BTK VÀ TRUNG BÌNH BTK THEO MÃ BƯỚC</h3>
- ${sutAdvTable(['Đơn vị','JD','Mã bước','Nội dung L2','Số mẫu BTK','TB BTK','MAX BTK','115% × TB','115% × MAX','Mẫu tự đo','Vượt TB 15%','Vượt MAX 15%'],baseTable,'Chưa có dữ liệu BTK hợp lệ. Kiểm tra danh sách username BTK trong Admin → Báo cáo ATM.',1000)}
+ ${sutAdvTable(['Đơn vị','JD','Mã bước','Nội dung L2','Số mẫu BTK','TB BTK / SL','MAX BTK / SL','115% × TB','115% × MAX','Mẫu tự đo','Vượt TB 15%','Vượt MAX 15%'],baseTable,'Chưa có dữ liệu BTK hợp lệ. Kiểm tra danh sách username BTK trong Admin → Báo cáo ATM.',1000)}
  <h3 style="margin:20px 0 8px">MẪU TỰ ĐO VƯỢT 115% CHUẨN ĐANG CHỌN (${sutDashBtkMode==='MAX'?'MAX BTK':'TRUNG BÌNH BTK'})</h3>
  <p class="sut-adv-note">Có ${visibleFlagged.length} mẫu vượt ngưỡng trong bộ lọc hiện tại (gồm ngoại lệ), ${excluded} mẫu không thuộc ngoại lệ cần đo lại. Các bước ngoại lệ vẫn hiển thị, không tự loại. Nếu lọc “Chỉ tự đo”, chuẩn vẫn được tính từ nhóm BTK cùng kỳ/ngày/bước.</p>
  ${sutAdvTable(['RunID','Ngày','Đơn vị','JD','Mã bước','SUT tự đo','TB BTK','MAX BTK','Chuẩn chọn','GAP (%)','Kết quả'],detailed,'Không có mẫu vượt ngưỡng theo chuẩn đang chọn',1000)}
@@ -6004,7 +6049,7 @@ function tick(){
  if(net)net.textContent=clock(c.net);
  if(hold)hold.textContent=clock(c.hold);
 }
-function act(action,el){if(isReason()&&action!=='saveReason'&&action!=='saveActionReason'&&action!=='cancelReasonModal')return;if(state.screen==='review'){if(action==='info')return sutReviewInfo();if(action==='viewHolds')return sutReviewHolds();if(action==='sutReviewBack')return sutReviewBack();if(!['closeModal'].includes(action))return;}switch(action){case'sutGpsOpen':sutGpsOpen();break;case'sutGpsExit':sutGpsExit();break;case'sutGpsLocate':sutGpsLocate();break;case'sutGpsEditorToggle':sutGpsEditorToggle();break;case'sutGpsEditorTable':sutGpsEditorChangeLayout('table');break;case'sutGpsEditorCards':sutGpsEditorChangeLayout('cards');break;case'sutGpsRefreshStatus':void sutGpsRefreshStatuses();break;case'sutGpsExportExcel':sutGpsExportExcel();break;case'sutGpsConfirmYes':sutGpsConfirmChoice(true);break;case'sutGpsConfirmCancel':sutGpsConfirmChoice(false);break;case'sutGpsSetMode':sutGpsSetMode(el.dataset.mode);break;case'sutAtmPickerToggle':sutAtmPickerToggle();break;case'sutAtmPick':sutAtmPick(el.dataset.id);break;case'sutGpsShowLocation':sutGpsShowLocation(el.dataset.id,el.dataset.mode);break;case'sutAtmClear':sutAtmClear();break;case'sutExportOtherByJD':sutExportOtherByJD();break;case'new':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('profile');break;case'manual':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('manual');break;case'profileNext':if(setProfileFromForm()){state.process='';go('process')}break;case'chooseProcess':{state.process=el.dataset.value;const selected=roleData().find(x=>x.processCode===state.process);if(selected)ensureSession(selected);state.l1='';go('l1');break;}case'chooseL1':state.l1=groups()[Number(el.dataset.index)]||'';go('l2');break;case'chooseStep':{const s=DATA.find(x=>x.id===el.dataset.id);state.parallelPair=null;state.stepId=s?.id||'';state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');break;}case'chooseParallelStep':{const s=DATA.find(x=>x.id===el.dataset.id);if(!s||!parallelMappedSteps(s).length){alertMsg('Không có bước KN/chứng kiểm tương ứng để ghép đo.');break;}state.parallelPair=null;state.stepId=s.id;state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');if(!pending.length)openParallelSetup();else alertMsg('Đang có mẫu chưa STOP. Hãy kết thúc hoặc tiếp tục mẫu đó trước khi mở cấu hình song song.');break;}case'manualNext':setManualFromForm();break;case'start':start();break;case'stop':stop();break;case'sutStopConfirmSave':sutStopConfirmSave();break;case'sutStopReturnToInputs':sutStopReturnToInputs();break;case'hold':hold();break;case'discard':discard();break;case'info':infoModal();break;case'viewSaved':viewSaved(state.screen==='measure');break;case'sutDashboard':if(sutAdminVerified)sutDashboard();else sutAskAdmin();break;case'sutDashMenuSelect':sutDashboardChoosePanel(el.dataset.panel);break;case'sutDashExportProcessed':sutDashExportProcessed();break;case'sutStepExportDownload':sutStepExportDownload();break;case'sutDashSaveVolume':sutDashSaveVolume();break;case'sutDashDrill':sutDashboardDrill(el);break;case'viewPending':viewPending(state.screen==='measure');break;case'viewHolds':viewHolds(state.screen==='measure');break;case'recordHolds':viewRecordHolds(el.dataset.id);break;case'saveReason':saveReason();break;case'saveActionReason':saveActionReason(el);break;case'cancelReasonModal':cancelReasonModal();break;case'editExtra':editRecordExtra(el.dataset.id);break;case'saveExtraEdit':saveExtraEdit(el.dataset.id);break;case'closeModal':closeModal();break;case'clearDate':state.date='';save();if(state.modalScope==='holds')viewHolds();else viewSaved(listScopedToL2);break;case'saveCode':break;case'editManual':editManual(el.dataset.id);break;case'saveManualEdit':saveManualEdit(el.dataset.id);break;case'backToSaved':viewSaved(listScopedToL2);break;case'backToPending':viewPending(listScopedToL2);break;case'endSession':endSession();break;case'sutConfirmEndSession':sutConfirmEndSession();break;case'deleteRecord':deleteRecord(el.dataset.id);break;case'resume':resume(el.dataset.id);break;case'clearListExportDate':state.exportDate='';save();viewSaved(listScopedToL2);break;case'clearExportDate':state.exportDate='';save();render();break;case'export':exportExcel();break;case'sutPendingAuditExport':sutPendingAuditExport();break;case'sutBridgeExport':sutBridgeExport();break;case'sutBridgeChoose':sutBridgeChoose();break;case'sutBridgeCancel':sutBridgeClose();break;case'sutBridgeVerify':void sutBridgeVerify();break;case'sutBridgeSend':void sutBridgeSend();break;case'sutBridgeReceiptDownload':sutBridgeReceiptDownload();break;case'sutBridgeReceiptChoose':sutBridgeReceiptChoose();break;case'sutClearLocal':sutClearLocal();break;case'sutRetry':void sutRetryWithLoading();break;case'sutGet':void sutGetRemote();break;case'sutAdminConfirm':sutAdminConfirm();break;case'sutViewAdmin':viewAdmin();break;case'sutAdminExport':sutAdminExport();break;case'sutReportOpen':sutReportOpen();break;case'sutReportExport':void sutReportExport();break;case'sutViewDetail':sutViewDetail(el.dataset.id);break;case'sutReviewBack':sutReviewBack();break;case'openParallelSetup':openParallelSetup();break;case'saveParallelSetup':saveParallelSetup();break;case'removeParallelSetup':removeParallelSetup();break;case'parallelStartAll':parallelStartAll();break;case'parallelStopAll':parallelStopAll();break;case'parallelHoldAll':parallelHoldAll();break;case'sutAdminToggleFilters':sutAdminToggleFilters();break;case'sutClearSearch':sutClearSearch();break;case'sutViewCards':sutSetListView('cards');break;case'sutViewTable':sutSetListView('table');break;case'sutPagePrev':sutMovePage(-1);break;case'sutPageNext':sutMovePage(1);break;}}
+function act(action,el){if(isReason()&&action!=='saveReason'&&action!=='saveActionReason'&&action!=='cancelReasonModal')return;if(state.screen==='review'){if(action==='info')return sutReviewInfo();if(action==='viewHolds')return sutReviewHolds();if(action==='sutReviewBack')return sutReviewBack();if(!['closeModal'].includes(action))return;}switch(action){case'sutGpsOpen':sutGpsOpen();break;case'sutGpsExit':sutGpsExit();break;case'sutGpsLocate':sutGpsLocate();break;case'sutGpsEditorToggle':sutGpsEditorToggle();break;case'sutGpsEditorTable':sutGpsEditorChangeLayout('table');break;case'sutGpsEditorCards':sutGpsEditorChangeLayout('cards');break;case'sutGpsRefreshStatus':void sutGpsRefreshStatuses();break;case'sutGpsExportExcel':sutGpsExportExcel();break;case'sutGpsConfirmYes':sutGpsConfirmChoice(true);break;case'sutGpsConfirmCancel':sutGpsConfirmChoice(false);break;case'sutGpsSetMode':sutGpsSetMode(el.dataset.mode);break;case'sutAtmPickerToggle':sutAtmPickerToggle();break;case'sutAtmPick':sutAtmPick(el.dataset.id);break;case'sutGpsShowLocation':sutGpsShowLocation(el.dataset.id,el.dataset.mode);break;case'sutAtmClear':sutAtmClear();break;case'sutExportOtherByJD':sutExportOtherByJD();break;case'new':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('profile');break;case'manual':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('manual');break;case'profileNext':if(setProfileFromForm()){state.process='';go('process')}break;case'chooseProcess':{state.process=el.dataset.value;const selected=roleData().find(x=>x.processCode===state.process);if(selected)ensureSession(selected);state.l1='';go('l1');break;}case'chooseL1':state.l1=groups()[Number(el.dataset.index)]||'';go('l2');break;case'chooseStep':{const s=DATA.find(x=>x.id===el.dataset.id);state.parallelPair=null;state.stepId=s?.id||'';state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');break;}case'chooseParallelStep':{const s=DATA.find(x=>x.id===el.dataset.id);if(!s||!parallelMappedSteps(s).length){alertMsg('Không có bước KN/chứng kiểm tương ứng để ghép đo.');break;}state.parallelPair=null;state.stepId=s.id;state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');if(!pending.length)openParallelSetup();else alertMsg('Đang có mẫu chưa STOP. Hãy kết thúc hoặc tiếp tục mẫu đó trước khi mở cấu hình song song.');break;}case'manualNext':setManualFromForm();break;case'start':start();break;case'stop':stop();break;case'sutStopConfirmSave':sutStopConfirmSave();break;case'sutStopReturnToInputs':sutStopReturnToInputs();break;case'hold':hold();break;case'discard':discard();break;case'info':infoModal();break;case'viewSaved':viewSaved(state.screen==='measure');break;case'sutDashboard':if(sutAdminVerified)sutDashboard();else sutAskAdmin();break;case'sutDashMenuSelect':sutDashboardChoosePanel(el.dataset.panel);break;case'sutDashExportProcessed':sutDashExportProcessed();break;case'sutStepExportDownload':sutStepExportDownload();break;case'sutDashSaveVolume':sutDashSaveVolume();break;case'sutDashDrill':sutDashboardDrill(el);break;case'viewPending':viewPending(state.screen==='measure');break;case'viewHolds':viewHolds(state.screen==='measure');break;case'recordHolds':viewRecordHolds(el.dataset.id);break;case'saveReason':saveReason();break;case'saveActionReason':saveActionReason(el);break;case'cancelReasonModal':cancelReasonModal();break;case'editExtra':editRecordExtra(el.dataset.id);break;case'saveExtraEdit':saveExtraEdit(el.dataset.id);break;case'closeModal':closeModal();break;case'clearDate':state.date='';save();if(state.modalScope==='holds')viewHolds();else viewSaved(listScopedToL2);break;case'saveCode':break;case'editManual':editManual(el.dataset.id);break;case'saveManualEdit':saveManualEdit(el.dataset.id);break;case'backToSaved':viewSaved(listScopedToL2);break;case'backToPending':viewPending(listScopedToL2);break;case'endSession':endSession();break;case'sutConfirmEndSession':sutConfirmEndSession();break;case'deleteRecord':deleteRecord(el.dataset.id);break;case'resume':resume(el.dataset.id);break;case'clearListExportDate':state.exportDate='';save();viewSaved(listScopedToL2);break;case'clearExportDate':state.exportDate='';save();render();break;case'export':exportExcel();break;case'sutBridgeExport':sutBridgeExport();break;case'sutBridgeChoose':sutBridgeChoose();break;case'sutBridgeCancel':sutBridgeClose();break;case'sutBridgeVerify':void sutBridgeVerify();break;case'sutBridgeSend':void sutBridgeSend();break;case'sutBridgeReceiptDownload':sutBridgeReceiptDownload();break;case'sutBridgeReceiptChoose':sutBridgeReceiptChoose();break;case'sutClearLocal':sutClearLocal();break;case'sutRetry':void sutRetryWithLoading();break;case'sutGet':void sutGetRemote();break;case'sutAdminConfirm':sutAdminConfirm();break;case'sutViewAdmin':viewAdmin();break;case'sutAdminExport':sutAdminExport();break;case'sutReportOpen':sutReportOpen();break;case'sutReportExport':void sutReportExport();break;case'sutViewDetail':sutViewDetail(el.dataset.id);break;case'sutReviewBack':sutReviewBack();break;case'openParallelSetup':openParallelSetup();break;case'saveParallelSetup':saveParallelSetup();break;case'removeParallelSetup':removeParallelSetup();break;case'parallelStartAll':parallelStartAll();break;case'parallelStopAll':parallelStopAll();break;case'parallelHoldAll':parallelHoldAll();break;case'sutAdminToggleFilters':sutAdminToggleFilters();break;case'sutClearSearch':sutClearSearch();break;case'sutViewCards':sutSetListView('cards');break;case'sutViewTable':sutSetListView('table');break;case'sutPagePrev':sutMovePage(-1);break;case'sutPageNext':sutMovePage(1);break;}}
 function onChange(e){const el=e.target;
  if(el.hasAttribute('data-dashboard-filter')){sutDashboardCascade(el.id);return}
 
@@ -6180,7 +6225,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.52';
+ const CURRENT_HUB_VERSION='9.16.53';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';
