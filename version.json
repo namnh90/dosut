@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.48",
-  "message": "Cập nhật quy trình Nộp/Rút NHNN theo thaydoiqt12.xlsx: thay cũ NNHNN08/09, thêm NNHNN01.1, NNHNN10, RNHNN09/10, cập nhật L1/L2; giữ nguyên các quy trình khác."
+  "version": "9.16.51",
+  "message": "Xác nhận START đã có RunID từ Flow để tiếp tục hàng đợi STOP; bảo vệ giờ STOP gốc khi gửi lại; giữ nguyên quy trình và giao diện Admin."
 }
