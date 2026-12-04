@@ -6248,9 +6248,50 @@ function sheetXml(table,widths,options={}){
  const headerRows=new Set(options.headerRows||[0]),redRows=new Set(options.redRows||[]);
  const headerIndex=Math.max(...headerRows);
  const labels=table[headerIndex]||[];
- const numericHeading=/^(?:[A-Z]{2} · )?(?:Số |SL\b|Tổng |SUT\b|HOLD\b|BTK -|Đơn vị -|%|Lần HOLD|Phút HOLD|Số mẫu|Thời gian |Gián đoạn \d+ - (?!Start|End))/i;
- const isNumberHeading=h=>numericHeading.test(String(h||''))||/(?:Số KM|Số tiền|Số bó|Số thếp|Số giao dịch|bút toán|Thời gian .*\(phút\)|SUT.*\(phút|HOLD.*\(phút|phút\/|% thời gian|tỷ lệ)/i.test(String(h||''));
- const isTimeHeading=h=>/^(?:Start|End|Gián đoạn \d+ - (?:Start|End))$/i.test(String(h||'').trim());
+ // V9.16.59: Excel cell types follow column semantics, not just a short header whitelist.
+ // Identity fields (including leading-zero codes) must NEVER be converted to numbers.
+ const isTextHeading=h=>{
+  const s=String(h??'').trim();
+  if(/(?:\b(?:RunID|SessionID|RequestID|ATMID|MAPGD|MACN|CCCD|JSON)\b|\bRAW\s*(?:ID|Code)\b)/i.test(s))return true;
+  if(/(?:^|[ ·:()\[\]–-])(?:mã|code|username|user|người đo|người được đo|tài khoản|số tài khoản|điện thoại|số điện thoại|định danh|số hiệu|serial|loại tiền|ngoại tệ|trạng thái|ngày|ghi chú|lý do|địa chỉ|tên |tên$|nguồn|vai trò|chức danh|JD|quy trình|phiên đo)(?:\b|[\s/:.()\[\]–-]|$)/i.test(s)){
+   // Numerical measures may contain a business term; exclude only actual code/text headings.
+   if(!/(?:số\s+(?:lượng|lần|bó|thếp|tờ|máy|ATM|giao dịch|bút toán|tiền|KM|km)|thời gian|SUT|HOLD|phút|tỷ lệ|%|LAT|LONG|Revision)/i.test(s))return true;
+  }
+  return /(?:^|[\s:])(?:mã\s+(?:bước|JD|quy trình|giao dịch|đơn vị|phiên|loại|tiền)|số\s+(?:tài khoản|điện thoại|CCCD|hiệu)|loại\s+tiền|tiền\s+tệ|tên\s+ngoại\s+tệ)/i.test(s);
+ };
+ const isNumberHeading=h=>{
+  const s=String(h??'').trim();if(!s||isTextHeading(s))return false;
+  return /(?:^|[\s:(–-])(?:Số\s+(?:lượng|mẫu|máy|ATM|KM|km|bó|thếp|tờ|tiền|giao dịch|bút toán|lệnh|ngày|lần)|SL\b|Tổng\s+(?:phút|thời gian|số|tiền|đo)|SUT\b|HOLD\b|Phút\b|Lần\s+HOLD|Thời\s+gian|Revision\b|LAT\b|LONG\b|Latitude|Longitude|BTK\s*[-–]|Đơn\s+vị\s*[-–]|Hợp\s+lệ|Mẫu\s+hợp\s+lệ|GAP\b|Ngưỡng\b|Vượt\b|Tỷ\s+lệ|%|SUT\s+TB|SUT\s+MAX)/i.test(s)
+   ||/(?:\bphút\b|\bphút\/|\bphút\/đv|\bkm\b|\bkm\)|\bhold\b.*\bphút|\bSUT\b.*\bphút|%\s*(?:khác|HOLD|chênh|thời gian)|\(\s*%\s*\)|\bSUT\s*(?:TB|MAX|ngắn nhất|dài nhất)|\bHOLD\s*>\s*10|\bphút\s+đo)/i.test(s);
+ };
+ // Column-specific representation: RAW xAJ etc. are numeric only if the original
+ // field describes a numeric measure. Currency tags / codes remain text.
+ const isRawNumericHeading=h=>{
+  const s=String(h??'');if(!/^Dữ liệu gốc:/i.test(s))return false;
+  const label=s.replace(/^Dữ liệu gốc:\s*/i,'').replace(/\s*\[mã [^\]]+\]\s*$/i,'');
+  return !/(?:loại tiền|mã loại|tên ngoại tệ|ghi chú|lý do|diễn giải|nội dung|mã số|số tài khoản|số hiệu|_Currency|tiền tệ)/i.test(s)&&isNumberHeading(label);
+ };
+ const isNumericColumn=h=>isNumberHeading(h)||isRawNumericHeading(h);
+ const convertNumber=(value,heading)=>{
+  if(typeof value==='number')return Number.isFinite(value)?value:null;
+  if(typeof value!=='string')return null;
+  const raw=value.trim().replace(/[\s\u00a0]/g,'');
+  if(!raw||!/^[-+]?(?:\d+(?:[.,]\d+)*|[.,]\d+)$/.test(raw))return null;
+  if(/^[-+]?0\d/.test(raw)&&!/^[-+]?0[.,]/.test(raw))return null; // e.g. 00123
+  let x=raw,comma=x.lastIndexOf(','),dot=x.lastIndexOf('.');
+  if(comma>=0&&dot>=0)x=comma>dot?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'');
+  else if(comma>=0){
+   const grouped=/^[-+]?\d{1,3}(?:,\d{3})+$/.test(x);
+   const integerMeasure=/(?:số\s+(?:lượng|mẫu|máy|ATM|bó|thếp|tờ|giao dịch|bút toán|lệnh|ngày|lần)|\bSL\b|\bHợp lệ\b|\bRevision\b)/i.test(heading);
+   x=grouped&&integerMeasure?x.replace(/,/g,''):x.replace(',','.');
+  }else if(dot>=0){
+   const grouped=/^[-+]?\d{1,3}(?:\.\d{3})+$/.test(x);
+   const decimalMeasure=/(?:\bkm\b|LAT|LONG|SUT|HOLD|phút|thời gian|tỷ lệ|%|GAP|chênh)/i.test(heading);
+   x=grouped&&!decimalMeasure?x.replace(/\./g,''):x;
+  }
+  const n=Number(x);return Number.isFinite(n)?n:null;
+ };
+ const isTimeHeading=h=>/^(?:Start|End|Gián đoạn \d+ - (?:Start|End)|Thời điểm (?:bắt đầu|kết thúc)(?:\s*\((?:START|STOP)\))?|HOLD \d+ [–-] (?:Bắt đầu|Kết thúc))$/i.test(String(h||'').trim());
  const excelTime=v=>{
   const raw=String(v??'').trim();if(!raw)return null;
   const iso=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(raw);
@@ -6265,8 +6306,8 @@ function sheetXml(table,widths,options={}){
    const ref=colName(j)+(i+1),style=headerRows.has(i)?' s="1"':redRows.has(i)?' s="4"':'';
    if(typeof val==='number'&&Number.isFinite(val))return `<c r="${ref}"${style}><v>${val}</v></c>`;
    if(!headerRows.has(i)&&isTimeHeading(labels[j])){const n=excelTime(val);if(n!==null)return `<c r="${ref}" s="3"><v>${n}</v></c>`;}
-   if(!headerRows.has(i)&&isNumberHeading(labels[j])){
-    const n=sutExcelNumber(val);
+   if(!headerRows.has(i)&&isNumericColumn(labels[j])){
+    const n=convertNumber(val,labels[j]);
     if(n!==null)return `<c r="${ref}" s="${redRows.has(i)?4:2}"><v>${n}</v></c>`;
    }
    return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xmlEscape(val)}</t></is></c>`;
@@ -6330,7 +6371,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.58';
+ const CURRENT_HUB_VERSION='9.16.59';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';
