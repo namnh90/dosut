@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.59",
-  "message": "Sửa kiểu dữ liệu XLSX: số lượng, tiền, thời gian, số km, SUT và RAW numeric xuất Number; mã định danh/username/currency/code giữ Text; không thay đổi backend hoặc đồng bộ."
+  "version": "9.16.62",
+  "message": "ROAD_PROBLEM: 7 ly do, MonSun All/thu/ngay/khoang ngay, Create-only SharePoint; giu GPS va dong bo SUT."
 }
