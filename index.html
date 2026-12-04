@@ -2236,12 +2236,17 @@ button[data-action="parallelStartAll"] .sut-inline-icon,button[data-action="para
 const $=id=>document.getElementById(id), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), key='VCBC_SUT_PRODUCT_V9_13FILES',DATA=CATALOG.steps,ROLES=CATALOG.roles;
 const SUT_UNITS=['VCBC HCM','VCBC HN','Hub HP'];
 function sutUnitSystem(unit){return /^hub\b/i.test(String(unit||'').trim())?'HUB':'VCBC'}
+// Chỉ ẩn khỏi danh mục đo mới của hai đơn vị VCBC; không sửa/xóa các mẫu đã lưu.
+const SUT_EXCLUDED_VCBC_HN_HCM_STEPS=new Set(['TQDN29','TQDN30','NQCN28']);
 function sutStepsForUnit(unit){
  if(!SUT_UNITS.includes(unit))return [];
  const system=sutUnitSystem(unit);
  // Giữ nguyên danh mục gốc từ VCBC/HUB; chỉ bổ sung các bước đã đánh dấu appSupplement theo đơn vị cụ thể.
  // Không áp dụng bổ sung TQGD-NHNN tại HCM sang HN/Hub.
- return DATA.filter(x=>x.sourceSystem===system&&(x.sourceMaster===true||x.appSupplement===true)&&(!x.availableUnits||x.availableUnits.includes(unit)));
+ return DATA.filter(x=>x.sourceSystem===system
+   &&(x.sourceMaster===true||x.appSupplement===true)
+   &&(!x.availableUnits||x.availableUnits.includes(unit))
+   &&(!(unit==='VCBC HN'||unit==='VCBC HCM')||!SUT_EXCLUDED_VCBC_HN_HCM_STEPS.has(String(x.stepCode||'').trim().toUpperCase())));
 }
 
 function sutRolesForUnit(unit){
@@ -2911,7 +2916,7 @@ async function sutRetryWithLoading(){
 }
 // GET theo người thực hiện đo. Chạy được ngay tại trang đầu trước khi START.
 function sutObserver(){return String(state.profile?.observer||'').trim()}
-// V9.16.67: explicitly expose only the needed SUT integrations to the separate ROAD module.
+// V9.16.68: explicitly expose only the needed SUT integrations to the separate ROAD module.
 window.sutRoadBridge=Object.freeze({
  open:()=>go('route'),
  observer:()=>sutObserver(),
@@ -6394,7 +6399,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.67';
+ const CURRENT_HUB_VERSION='9.16.68';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';
@@ -6561,7 +6566,7 @@ try{render()}catch(e){
 @media(max-width:650px){.sut-road-main-choices{flex-direction:column}.sut-road-main-choices button{width:100%}}
 </style>
 <script>
-/* V9.16.67 — Independent local-only road obstacle GPS session.
+/* V9.16.68 — Independent local-only road obstacle GPS session.
    Geolocation watchPosition is asynchronous and CANNOT guarantee 1 Hz or background tracking on mobile OS.
    Each accepted distinct GPS fix is stored in IndexedDB (no SharePoint/Flow requests).
 */
