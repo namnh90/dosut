@@ -1,4 +1,5 @@
 {
-  "version": "9.16.64",
-  "description": "ROAD_PROBLEM: START GPS -> STOP -> popup nhap thong tin -> xac nhan -> Create SharePoint; button separate colors"
+  "version": "9.16.65",
+  "build": "2026-12-04",
+  "description": "ROAD_PROBLEM: point GPS capture+confirm+details; segment START/STOP+details; existing SharePoint Create-only."
 }
