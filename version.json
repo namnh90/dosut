@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.66",
-  "message": "ROAD_PROBLEM tach 2 vung rieng: GPS diem va GPS quang/STOP; nut mau ro rang, tranh bam nham; backend huong dan bypass gate nhu LOCATION."
+  "version": "9.16.67",
+  "message": "ROAD_PROBLEM gui syncEpoch dung gate (top-level va data) nhu LOCATION; UI diem/quang giu V9.16.66"
 }
