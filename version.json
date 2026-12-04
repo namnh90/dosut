@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.57",
-  "message": "Giới hạn 5 RunID song song, bỏ GET toàn bộ khi gửi queue; đồng bộ mẫu theo RunID giữa các tab cùng origin, khóa gửi HTTP đa tab; giữ chống spam GET 2 phút/5 phút."
+  "version": "9.16.58",
+  "message": "Đồng bộ local giữa tab qua focus, visibilitychange và pageshow; không gọi Cloud GET. Giữ nguyên giới hạn 5 RunID đồng thời, anti-spam GET, Flow và nghiệp vụ SUT."
 }

@@ -2337,7 +2337,7 @@ const SUT_ADMIN_GET_BATCH=5000;
 
 function load(){try{const x=JSON.parse(localStorage.getItem(key));if(x&&x.profile&&Array.isArray(x.runs)&&Array.isArray(x.records)){return {...structuredFallback(base),...x,seqCounters:x.seqCounters||{},extraMemory:x.extraMemory||{},measureSessions:x.measureSessions||[],parallelPair:x.parallelPair||null,exportDate:'',exportProcess:'',screen:'start',process:'',l1:'',stepId:'',selectedRunId:'',date:'',allDate:'',draft:{code:'',note:'',special:{}}}}}catch{}return structuredFallback(base)}
 function structuredFallback(x){return JSON.parse(JSON.stringify(x))}
-// V9.16.57: merge measurements by RunID across tabs before saving the shared cache.
+// V9.16.58: merge measurements by RunID across tabs before saving the shared cache.
 // Never replace an already STOPPED sample with an older RUNNING snapshot.
 const SUT_TAB_TOMBSTONE_KEY='VCBC_SUT_TAB_TOMBSTONES_V91657';
 const SUT_TAB_SIGNAL='VCBC_SUT_TAB_SIGNAL_V91657';
@@ -2413,7 +2413,18 @@ window.addEventListener('storage',e=>{
  if(e.key===key||e.key===SUT_TAB_TOMBSTONE_KEY){clearTimeout(sutTabRefreshTimer);sutTabRefreshTimer=setTimeout(sutTabPull,100)}
  if(e.key===SUT_HTTP_QUEUE_KEY){sutStatusRefresh()}
 });
-window.addEventListener('focus',()=>sutTabPull());
+// V9.16.58: reconcile cached RunIDs when this tab becomes active, without a Cloud GET.
+// Debounce the focus/visibility/pageshow burst into ONE local pull.
+function sutTabSchedulePull(){
+ if(document.visibilityState==='hidden')return;
+ clearTimeout(sutTabRefreshTimer);
+ sutTabRefreshTimer=setTimeout(sutTabPull,80);
+}
+window.addEventListener('focus',sutTabSchedulePull);
+window.addEventListener('pageshow',sutTabSchedulePull);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')sutTabSchedulePull();
+});
 window.sutUnifiedUpdateSafety=function(){
  return {active:(state.runs||[]).length,unsynced:sutQueueRead().length,screen:state.screen};
 };
@@ -2804,7 +2815,7 @@ function sutVerifyObserver(item,remote){
  const remoteEpoch=String(row.SyncEpoch||json._syncEpoch||json.syncEpoch||'');
  if(remoteEpoch && remoteEpoch!==SUT_SYNC_EPOCH)throw Error('Dữ liệu khác đợt đồng bộ, không được sửa');
 }
-// V9.16.57: direct original actions, NO internal full-observer GET.
+// V9.16.58: direct original actions, NO internal full-observer GET.
 // At most 5 independent RunIDs in flight. Within a RunID requests remain sequential.
 // A Web Locks exclusive lease ensures two tabs on the same origin never flush the queue twice.
 let sutFlushRerun=false;
@@ -2963,7 +2974,7 @@ function sutAdminProgressEnd(){
 }
 function sutAllowBusyPaint(){return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))}
 let sutGetBusy=false;
-// V9.16.57: GET manual anti-spam. Shared by tabs on the same origin/browser.
+// V9.16.58: GET manual anti-spam. Shared by tabs on the same origin/browser.
 // These keys only control user-initiated GET; START/STOP/SYNC queue continues normally.
 const SUT_GET_USER_COOLDOWN_MS=2*60*1000;
 const SUT_GET_ADMIN_COOLDOWN_MS=5*60*1000;
@@ -6319,7 +6330,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.57';
+ const CURRENT_HUB_VERSION='9.16.58';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';
