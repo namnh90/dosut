@@ -1,5 +1,5 @@
 {
-  "version": "9.16.65",
-  "build": "2026-12-04",
-  "description": "ROAD_PROBLEM: point GPS capture+confirm+details; segment START/STOP+details; existing SharePoint Create-only."
+  "app": "SUT_UNIFIED",
+  "version": "9.16.66",
+  "message": "ROAD_PROBLEM tach 2 vung rieng: GPS diem va GPS quang/STOP; nut mau ro rang, tranh bam nham; backend huong dan bypass gate nhu LOCATION."
 }
