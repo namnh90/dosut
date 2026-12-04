@@ -1,5 +1,5 @@
 {
   "app": "SUT_UNIFIED",
-  "version": "9.16.55",
-  "message": "Gửi đồng thời mọi RunID độc lập; mỗi RunID tuần tự START/SYNC(HOLD/RUNNING)/STOP/UPDATE/DELETE. Bỏ START khi SharePoint đã có RunID. Bảo toàn HOLD, STOP UTC gốc, GET xác minh; không BATCH_SYNC, không Flow/List mới."
+  "version": "9.16.57",
+  "message": "Giới hạn 5 RunID song song, bỏ GET toàn bộ khi gửi queue; đồng bộ mẫu theo RunID giữa các tab cùng origin, khóa gửi HTTP đa tab; giữ chống spam GET 2 phút/5 phút."
 }
