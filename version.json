@@ -1,5 +1,5 @@
 {
-  "version": "9.16.69",
   "app": "SUT_UNIFIED",
-  "description": "ROAD_PROBLEM: START/STOP GPS only, merged construction incident reasons, STOP opens reporting form; retain remaining SUT functions."
+  "version": "9.16.70",
+  "message": "ROAD_PROBLEM: 0 GPS khong STOP, 1 GPS Point, >=2 GPS LineString; doi tile mau xanh ngoc, bao toan queue va Flow."
 }
