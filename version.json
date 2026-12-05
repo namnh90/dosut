@@ -1,5 +1,5 @@
 {
-  "version": "9.16.71",
+  "version": "9.16.72",
   "app": "SUT_UNIFIED",
-  "description": "HUB: 6 ATM_Hub61–66 and 5 TS ATM 21–25 from yellow-highlighted ver 0.3.1; GPS road home tile bright pink distinct from Coordinates and HOLD."
+  "description": "Đổi icon ROAD_PROBLEM sang rào chắn công trường; bổ sung lý do Điểm thu phí; giữ các bổ sung HUB ATM/Tra soát và logic GPS 0/1/nhiều điểm."
 }
