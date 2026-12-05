@@ -1,5 +1,5 @@
 {
+  "version": "9.16.69",
   "app": "SUT_UNIFIED",
-  "version": "9.16.68",
-  "message": "VCBC HN/HCM: an buoc TQDN29, TQDN30, NQCN28 khoi danh muc do moi; giu nguyen mau lich su, Hub va dong bo."
+  "description": "ROAD_PROBLEM: START/STOP GPS only, merged construction incident reasons, STOP opens reporting form; retain remaining SUT functions."
 }
