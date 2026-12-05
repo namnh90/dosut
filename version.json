@@ -1,5 +1,5 @@
 {
+  "version": "9.16.71",
   "app": "SUT_UNIFIED",
-  "version": "9.16.70",
-  "message": "ROAD_PROBLEM: 0 GPS khong STOP, 1 GPS Point, >=2 GPS LineString; doi tile mau xanh ngoc, bao toan queue va Flow."
+  "description": "HUB: 6 ATM_Hub61–66 and 5 TS ATM 21–25 from yellow-highlighted ver 0.3.1; GPS road home tile bright pink distinct from Coordinates and HOLD."
 }
