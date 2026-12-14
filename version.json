@@ -1,5 +1,5 @@
 {
-  "version": "9.16.74",
+  "version": "9.16.75",
   "app": "SUT_UNIFIED",
-  "description": "Thêm trường Số lệnh nhận quỹ (AQ, bắt buộc) cho 15 mã bước CBVC tương ứng 8 bước 4 quy trình Hub; không thay thế số KM hay số lệnh tiếp quỹ hiện hữu; áp dụng cho snapshot mẫu cũ."
+  "description": "HUB: remove Số lệnh nhận quỹ from TQDN_Hub23/24; add Số ATM tiếp quỹ to ATM_Hub33, Số lệnh tiếp quỹ to TQTN_Hub19, Số lệnh nhận quỹ to NQCN_Hub09. Applies to existing snapshots on display."
 }
