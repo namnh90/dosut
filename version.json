@@ -1,5 +1,5 @@
 {
-  "version": "9.16.75",
+  "version": "9.16.78",
   "app": "SUT_UNIFIED",
-  "description": "HUB: remove Số lệnh nhận quỹ from TQDN_Hub23/24; add Số ATM tiếp quỹ to ATM_Hub33, Số lệnh tiếp quỹ to TQTN_Hub19, Số lệnh nhận quỹ to NQCN_Hub09. Applies to existing snapshots on display."
+  "description": "Create item for ATM and CN/PGD, separate LOCATIONCREATE/LOCATIONCNCREATE, collision 409, no Update. LOCATIONSTATUS both modes retained."
 }
