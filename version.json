@@ -1,5 +1,5 @@
 {
-  "version": "9.16.78",
+  "version": "9.16.79",
   "app": "SUT_UNIFIED",
-  "description": "Create item for ATM and CN/PGD, separate LOCATIONCREATE/LOCATIONCNCREATE, collision 409, no Update. LOCATIONSTATUS both modes retained."
+  "description": "Kích hoạt bước VCBC NNHNN08 (LĐ P.XLTM) trong Quy trình nộp NHNN; giữ nguyên dữ liệu gốc, không tạo trùng."
 }
