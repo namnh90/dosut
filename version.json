@@ -1,5 +1,5 @@
 {
-  "version": "9.16.79",
+  "version": "9.16.80",
   "app": "SUT_UNIFIED",
-  "description": "Kích hoạt bước VCBC NNHNN08 (LĐ P.XLTM) trong Quy trình nộp NHNN; giữ nguyên dữ liệu gốc, không tạo trùng."
+  "description": "Kích hoạt bước VCBC NNHNN09 (TQC), L1 Xác định lượng tiền mặt cần nộp, L2 1.4 Transfer out tiền nộp cho TTV; không tạo bản ghi trùng, giữ toàn bộ thay đổi V9.16.79."
 }
