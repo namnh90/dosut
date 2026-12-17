@@ -1,5 +1,5 @@
 {
-  "version": "9.16.91",
+  "version": "9.16.92",
   "app": "SUT_UNIFIED",
-  "description": "Compact collapsible multi-process dropdown for JD share; JD labels show roles; fix missing KM dashboard icon."
+  "description": "Restore Excel export process-sheet columns to pre-V9.16.81 format: all process sheets share the full master header and column order with TỔNG HỢP MẪU. Retain V9.16.91 dashboard, JD and KM UI."
 }

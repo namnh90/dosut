@@ -513,7 +513,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .tile.tile-road-gps,.tile-road-gps{background:linear-gradient(125deg,#e11d74,#9d174d)!important;border:2px solid #f9a8d4!important;color:#fff!important;box-shadow:0 5px 15px rgba(157,23,77,.27)}
 .tile.tile-road-gps strong,.tile.tile-road-gps small,.tile.tile-road-gps .count{color:#fff!important}
 
-/* V9.16.91 — separate repeated L2 runs from held RunIDs. */
+/* V9.16.92 — separate repeated L2 runs from held RunIDs. */
 .sut-repeat-hold-note{margin:13px 0;padding:14px 16px;border-radius:12px;background:#f4f0ff;border:1px solid #c4b5fd;color:#312e81;line-height:1.5}
 .sut-repeat-hold-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sut-new-run-btn,.sut-resume-held-btn{min-height:44px;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
@@ -521,7 +521,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .sut-resume-held-btn{border:1px solid #a5b4fc;background:#fff;color:#3730a3}
 @media(max-width:600px){.sut-repeat-hold-actions button{width:100%}}
 
-/* V9.16.91 ATM Create-only. All controls intentionally distinct from location update action. */
+/* V9.16.92 ATM Create-only. All controls intentionally distinct from location update action. */
 .sut-gps-create-trigger{background:#713bb8!important;color:#fff!important;border:0;border-radius:10px;padding:10px 14px;font-weight:850;min-height:44px}
 .sut-gps-create-trigger[hidden],.sut-gps-create-overlay[hidden]{display:none!important}
 .sut-gps-catalog-source{padding:6px 10px;font-size:12px;color:#57646c;background:#f7f8fb;border-radius:8px;margin:6px 0}
@@ -583,7 +583,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .sut-weight-l1-tree summary span{font-size:12px;color:#64748b}
 @media(max-width:1100px){.sut-weight-three{grid-template-columns:1fr}.sut-weight-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sut-weight-funnel{grid-template-columns:1fr}.sut-weight-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* V9.16.91 – Dashboard sample shares */
+/* V9.16.92 – Dashboard sample shares */
 .sut-weight-panel{max-width:100%;min-width:0}
 .sut-weight-scroll{overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch;border:1px solid #dce5ec;border-radius:10px;margin:10px 0 13px}
 .sut-weight-table{width:100%;min-width:780px;border-collapse:collapse;font-size:13px}
@@ -599,7 +599,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .sut-weight-section{margin:15px 0}
 .sut-weight-section h4{font-size:15px;margin:5px 0;color:#4338ca}
 
-/* V9.16.91 — Vertical accordion family tree. No connector lines or fixed canvas. */
+/* V9.16.92 — Vertical accordion family tree. No connector lines or fixed canvas. */
 .sut-family-legend{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 12px;color:#475569;font-size:14px;font-weight:800}
 .sut-family-legend span{display:inline-flex;align-items:center;gap:7px}
 .sut-family-dot{display:inline-block;width:14px;height:14px;border-radius:4px}
@@ -651,7 +651,7 @@ details[open]>summary .sut-family-expander:after{content:' ▲'}
  .sut-family-node-top strong{font-size:14px}
  .sut-family-node-metrics{font-size:13px}
 }
-/* V9.16.91 – JD multi-process and daily KM analysis */
+/* V9.16.92 – JD multi-process and daily KM analysis */
 .sut-jd-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}
 .sut-jd-toolbar label{display:flex;flex-direction:column;gap:6px;flex:1 1 220px;min-width:190px;font-size:13px;font-weight:900;color:#334155}
 .sut-jd-toolbar select{background:#fff;border:1px solid #cbd5e1;border-radius:9px;min-height:42px;padding:8px;max-width:100%}
@@ -666,7 +666,7 @@ details[open]>summary .sut-family-expander:after{content:' ▲'}
 .sut-jd-bar i{display:block;height:100%;background:#7c3aed;border-radius:8px}
 
 
-/* V9.16.91: compact dropdown multi-QT, readable JD/role, km icon */
+/* V9.16.92: compact dropdown multi-QT, readable JD/role, km icon */
 .sut-jd-process-picker{display:block;max-width:580px;margin:10px 0 16px;padding:0!important;border:1px solid #cbd5e1;border-radius:11px;background:#fff;position:relative}
 .sut-jd-process-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:11px 14px;font-size:14px;font-weight:800;color:#334155;min-height:44px}
 .sut-jd-process-picker>summary::-webkit-details-marker{display:none}
@@ -3104,7 +3104,7 @@ async function sutRetryWithLoading(){
 }
 // GET theo người thực hiện đo. Chạy được ngay tại trang đầu trước khi START.
 function sutObserver(){return String(state.profile?.observer||'').trim()}
-// V9.16.91: explicitly expose only the needed SUT integrations to the separate ROAD module.
+// V9.16.92: explicitly expose only the needed SUT integrations to the separate ROAD module.
 window.sutRoadBridge=Object.freeze({
  open:()=>go('route'),
  observer:()=>sutObserver(),
@@ -3887,7 +3887,7 @@ function sutGpsUpdateLoadingLabel(mode){
  const el=$('sutGpsStatusMessage');if(el)el.textContent=sutGpsStatusSummary(mode);
  const badge=$('sutGpsSettingsBadge');if(badge&&sutGpsStatus[mode]==='loading')badge.innerHTML=iconText('clock',Math.floor((Date.now()-sutGpsSyncStarted[mode])/1000)+'s');
 }
-// V9.16.91: backend catalogue is authoritative ONLY when Flow explicitly declares
+// V9.16.92: backend catalogue is authoritative ONLY when Flow explicitly declares
 // catalogComplete=true. LOCATIONSTATUS.complete alone only certifies GPS STATUS pagination.
 // Without catalogComplete, legacy embedded lists remain available; never silently drop
 // unmeasured items from the selection list.
@@ -4428,7 +4428,7 @@ function sutGpsScreen(){
 }
 function sutGpsExit(){if(sutGpsBusy)return;sutGpsEditorVisible=false;go('start');}
 
-// V9.16.91: ATM and CN/PGD CREATE are separate from update-only LOCATION / LOCATIONCN.
+// V9.16.92: ATM and CN/PGD CREATE are separate from update-only LOCATION / LOCATIONCN.
 let sutGpsCreateFix=null,sutGpsCreateBusy=false,sutGpsCreateReqId=null,sutGpsCreateMode='ATM';
 function sutGpsCreateMsg(text,isError=false){
  const el=$('sutGpsCreateMessage');if(el){el.textContent=text;el.style.color=isError?'#b91c1c':'#166534';}
@@ -4786,7 +4786,7 @@ function extraFieldDefinitions(s){
   if(['TSATM02','TSATM08'].includes(code)&&['KQ_TS','NQ_TS'].includes(proc)&&!result.some(f=>/số\s+giao\s+dịch/i.test(f.label||''))){
    result.push({col:result.some(f=>f.col==='AJ')?'AQ':'AJ',label:'Số giao dịch',required:true});
   }
-  // V9.16.91: HUB-only corrective adjustments, including RUNNING/HOLD snapshots.
+  // V9.16.92: HUB-only corrective adjustments, including RUNNING/HOLD snapshots.
   if(['TQDN_HUB23','TQDN_HUB24'].includes(code)){
     for(let i=result.length-1;i>=0;i--){
       if(String(result[i].label||'').trim().toLowerCase()==='số lệnh nhận quỹ')result.splice(i,1);
@@ -5182,7 +5182,7 @@ function saveExtraEdit(id){
  const out={...(r.special||{}),...sutReadMoneyElements($('modalBody'),'[data-edit-special]','data-edit-special')};
  sutCashNormalizeSpecial(r.step,out); r.special=out; r.note=$('editExtraNote')?.value||r.note||''; rememberSpecial(r.step,out); sutEnqueue('UPDATE',r,'STOPPED'); save(); viewSaved(listScopedToL2);
 }
-// V9.16.91: independent RunIDs even for identical process/L1/L2 while another is HOLD.
+// V9.16.92: independent RunIDs even for identical process/L1/L2 while another is HOLD.
 // Do not delete, finish, or reuse the previously held record; it remains in Pending.
 function sutNewSameStep(){
  const s=step();if(!s||s.manual||parallelEnabledForCurrentStep())return;
@@ -5731,14 +5731,14 @@ function sutDashboardChoosePanel(id){
  const next=document.getElementById('sutDashSectionMenu');if(next)next.scrollLeft=scrollLeft;
 }
 function sutDashboardMenuHTML(){return `<nav class="sut-dash-section-menu" id="sutDashSectionMenu" role="tablist" aria-label="Các nhóm phân tích Dashboard SUT">${SUT_DASH_MENUBAR.map(([id,emoji,label])=>`<button type="button" role="tab" id="sutDashMenu-${id}" aria-controls="sutDashActiveContent" aria-selected="${sutDashActivePanel===id?'true':'false'}" class="${sutDashActivePanel===id?'active':''}" data-action="sutDashMenuSelect" data-panel="${id}"><span class="sut-dash-menu-icon" aria-hidden="true">${emoji}</span><span>${label}</span></button>`).join('')}</nav>`}
-// V9.16.91: sample-count share, NOT time share. One valid STOPPED RunID = one sample.
+// V9.16.92: sample-count share, NOT time share. One valid STOPPED RunID = one sample.
 // Reuse sutStepExportMeasure for the same SUT-validity rule used in Admin per-step exports:
 // start/end chronology + usable net SUT + valid quantity (or legitimate default quantity 1).
 
-// V9.16.91: hierarchical sample-count distribution, always 1 valid STOPPED RunID = 1 sample.
+// V9.16.92: hierarchical sample-count distribution, always 1 valid STOPPED RunID = 1 sample.
 // Each percentage uses its IMMEDIATE PARENT denominator: process / all, L1 / process, L2 / L1.
 
-// V9.16.91. LOCAL ranking is nested by QT -> L1 -> L2. ALL ranking is global,
+// V9.16.92. LOCAL ranking is nested by QT -> L1 -> L2. ALL ranking is global,
 // but L1/L2 retain their full process/parent keys to prevent merging unrelated steps.
 let sutWeightProcess='',sutWeightL1='',sutWeightL2='',sutWeightRankingMode='LOCAL';
 function sutWeightProcessKey(r){return [r.step?.sourceSystem||r.profile?.unit||'',r.step?.processCode||'',r.step?.process||''].join('¦');}
@@ -5768,7 +5768,7 @@ function sutWeightRankRows(items,total,chosen,action){
 function sutWeightTable(title,subtitle,items,total,chosen='',action=''){
  return `<section class="sut-weight-layer"><div class="sut-weight-layer-head"><strong>${E(title)}</strong><small>${E(subtitle)}</small></div><div class="sut-weight-scroll"><table class="sut-weight-table"><thead><tr><th>Nhóm / bước (${items.length})</th><th>Mẫu hợp lệ</th><th>Tỷ trọng</th></tr></thead><tbody>${sutWeightRankRows(items,total,chosen,action)}</tbody></table></div></section>`;
 }
-// V9.16.91: ONE connected family-tree surface, QT -> L1 -> L2, all nodes and shares visible.
+// V9.16.92: ONE connected family-tree surface, QT -> L1 -> L2, all nodes and shares visible.
 function sutWeightNode(kind,title,samples,pct,rank,sub,chosen=false){
  const percent=Number.isFinite(pct)?pct:0;
  return `<div class="sut-family-node sut-family-${kind} ${chosen?'sut-family-selected':''}" title="${E(title)}"><div class="sut-family-node-top"><span class="sut-family-rank">#${rank}</span><strong>${E(title)}</strong></div><div class="sut-family-node-metrics"><b>${Number(samples).toLocaleString('vi-VN')} mẫu</b><span>${sutAdvNum(percent,1)}%</span></div><div class="sut-family-bar"><i style="width:${Math.min(100,Math.max(0,percent)).toFixed(2)}%"></i></div><small>${E(sub)}</small></div>`;
@@ -5846,7 +5846,7 @@ function sutWeightPick(action,el){
  if(action==='sutWeightPickL2')return sutWeightUpdate('l2',key);
 }
 
-// V9.16.91: JD composition across MULTIPLE selected processes; unit-specific denominators.
+// V9.16.92: JD composition across MULTIPLE selected processes; unit-specific denominators.
 let sutJdShareUnit='',sutJdShareJD='',sutJdShareProcesses=new Set(),sutJdShareInitialized=false,sutJdPickerKeepOpen=false;
 let sutKmLimit='200',sutKmUnit='',sutKmUser='';
 function sutJdProcessKey(r){return [String(r.step?.sourceSystem||''),String(r.step?.processCode||''),String(r.step?.process||'')].join('¦')}
@@ -6475,24 +6475,12 @@ async function exportExcel(overrideRecords=null,adminExport=false){
   if(rows.some(row=>row.length!==unified.length))throw Error('Không khớp số cột với tiêu đề (tiêu đề '+unified.length+', dữ liệu '+(rows.find(row=>row.length!==unified.length)||[]).length+').');
   const hiddenHoldCols=sutHoldHiddenColumns(sutHoldMaxForExport(records));
   const widths=unified.map((_,i)=>i===10?48:i===11?75:i===14?44:i<10?19:24);
-  const makeSheet=(name,recordsForSheet,scope=null)=>{
-   // Total sheet retains all possible extra columns. Process sheets include only
-   // master and historical field definitions belonging to THAT process.
-   if(!scope)return {name,rows:[unified,...recordsForSheet.map(r=>exportRow(r))],widths,hiddenColumns:hiddenHoldCols,headerRows:[0]};
-   const processExtra=sutExtraHeaderList(recordsForSheet,scope);
-   const headers=[...core,...processExtra.map(f=>f.heading),...SUT_CASH_EXPORT_LABELS,...auditCols,'Phân loại công việc','Điểm nghẽn BTK'];
-   const mapRow=r=>[...colsForRecord(r),...processExtra.map(f=>sutExtraRecordValue(r,f)),
-    ...[r.special?.cashCurrencyType||(r.special?.cashMode==='FOREIGN'?'Ngoại tệ':r.special?.cashMode==='VND'?'VND':''),
-     r.special?.cashRoundAmount||'',r.special?.cashRoundBundles||'',r.special?.cashLooseAmount||'',
-     r.special?.cashLooseBundles||'',r.special?.cashForeignAmount||'',
-     r.special?.cashForeignCode==='OTHER'?(r.special?.cashForeignOther||''):r.special?.cashForeignCode||''],
-    ...sutExportAuditValues(r),r.step?.workCategory||'',r.special?.btkBottleneck||''];
-   const values=recordsForSheet.map(mapRow);
-   if(values.some(row=>row.length!==headers.length))throw Error('Sheet '+name+': lệch cột dữ liệu / tiêu đề.');
-   return {name,rows:[headers,...values],widths:headers.map((_,i)=>i===10?48:i===11?75:i===14?44:i<10?19:24),hiddenColumns:sutHoldHiddenColumns(sutHoldMaxForExport(recordsForSheet)),headerRows:[0]};
-  };
+  // V9.16.92: Restore the pre-V9.16.81 export format. Every process sheet shares
+  // exactly the same columns and column order as TỔNG HỢP MẪU, just with its own records.
+  const makeSheet=(name,recordsForSheet)=>({name,rows:[unified,...recordsForSheet.map(r=>exportRow(r))],
+   widths,hiddenColumns:hiddenHoldCols,headerRows:[0]});
   const sheets=[makeSheet('TỔNG HỢP MẪU',records),{name:'TỪ ĐIỂN Ô NHẬP',rows:specialDictionary.rows,widths:[27,85,22,54,29,21,40,70],headerRows:[0]},{name:'DỮ LIỆU GỐC (KT)',rows:[['Mã định danh mẫu đo (RunID)',...specialDictionary.rawInfo.map(x=>x.heading)],...records.map(r=>[r.id||'',...rawSpecial.map(key=>r.special?.[key]??'')])],widths:[33,...rawSpecial.map(()=>35)],headerRows:[0]}];
-  // Individual process sheets keep fixed core/audit columns, but scope extra input fields to their own process.
+  // Per-process sheets retain the total-sheet headers/positions, as in V9.16.80.
   const groups=new Map();
   records.forEach(r=>{
    const k=[r.step?.sourceSystem|| (String(r.profile?.unit||'').toUpperCase().startsWith('HUB')?'HUB':'VCBC'),r.step?.processCode||'TU_NHAP'].join('|');
@@ -6502,7 +6490,7 @@ async function exportExcel(overrideRecords=null,adminExport=false){
   for(const [key,group] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'vi'))){
    const [source,code]=key.split('|');let base=(source+'_'+code).replace(/[\\/\[\]\*\?\:]/g,'_').slice(0,31)||'QUY_TRINH';
    let sheetName=base,idx=2;while(used.has(sheetName)){sheetName=base.slice(0,27)+'_'+idx++;}
-   used.add(sheetName);sheets.push(makeSheet(sheetName,group,{source,code}));
+   used.add(sheetName);sheets.push(makeSheet(sheetName,group));
   }
   const file=buildXlsx(sheets);downloadBlob(file,`${adminExport?'SUT_ADMIN':'SUT'}_${ymd(now())}_${records.length}_mau.xlsx`);
  }catch(e){console.error(e);alertMsg('Không xuất được Excel: '+String(e.message||e).slice(0,180))}
@@ -7028,7 +7016,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.91';
+ const CURRENT_HUB_VERSION='9.16.92';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';
@@ -7195,7 +7183,7 @@ try{render()}catch(e){
 @media(max-width:650px){.sut-road-main-choices{flex-direction:column}.sut-road-main-choices button{width:100%}}
 </style>
 <script>
-/* V9.16.91 — Independent local-only road obstacle GPS session.
+/* V9.16.92 — Independent local-only road obstacle GPS session.
    Geolocation watchPosition is asynchronous and CANNOT guarantee 1 Hz or background tracking on mobile OS.
    Each accepted distinct GPS fix is stored in IndexedDB (no SharePoint/Flow requests).
 */
