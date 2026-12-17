@@ -513,7 +513,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .tile.tile-road-gps,.tile-road-gps{background:linear-gradient(125deg,#e11d74,#9d174d)!important;border:2px solid #f9a8d4!important;color:#fff!important;box-shadow:0 5px 15px rgba(157,23,77,.27)}
 .tile.tile-road-gps strong,.tile.tile-road-gps small,.tile.tile-road-gps .count{color:#fff!important}
 
-/* V9.16.80 — separate repeated L2 runs from held RunIDs. */
+/* V9.16.89 — separate repeated L2 runs from held RunIDs. */
 .sut-repeat-hold-note{margin:13px 0;padding:14px 16px;border-radius:12px;background:#f4f0ff;border:1px solid #c4b5fd;color:#312e81;line-height:1.5}
 .sut-repeat-hold-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sut-new-run-btn,.sut-resume-held-btn{min-height:44px;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
@@ -521,7 +521,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 .sut-resume-held-btn{border:1px solid #a5b4fc;background:#fff;color:#3730a3}
 @media(max-width:600px){.sut-repeat-hold-actions button{width:100%}}
 
-/* V9.16.80 ATM Create-only. All controls intentionally distinct from location update action. */
+/* V9.16.89 ATM Create-only. All controls intentionally distinct from location update action. */
 .sut-gps-create-trigger{background:#713bb8!important;color:#fff!important;border:0;border-radius:10px;padding:10px 14px;font-weight:850;min-height:44px}
 .sut-gps-create-trigger[hidden],.sut-gps-create-overlay[hidden]{display:none!important}
 .sut-gps-catalog-source{padding:6px 10px;font-size:12px;color:#57646c;background:#f7f8fb;border-radius:8px;margin:6px 0}
@@ -538,6 +538,119 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{
 #sutGpsCreateAtmFields[hidden],#sutGpsCreateCnFields[hidden]{display:none!important}
 #sutGpsCreateAtmFields>label,#sutGpsCreateCnFields>label{display:flex;flex-direction:column;gap:5px;margin:9px 0;font-weight:800}
 #sutGpsCreateAtmFields input,#sutGpsCreateAtmFields textarea,#sutGpsCreateCnFields input{padding:10px;border:1px solid #cbd5e1;border-radius:9px;width:100%;font-size:16px}
+
+/* Dashboard valid-sample funnel QT/L1/L2 */
+
+.sut-weight-mode{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 10px}
+.sut-weight-mode button{border:2px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:11px;padding:11px 15px;min-height:45px;font-weight:900;cursor:pointer}
+.sut-weight-mode button.active{background:#581c87;color:white;border-color:#581c87;box-shadow:0 4px 12px rgba(88,28,135,.2)}
+.sut-weight-localtree{display:flex;flex-direction:column;gap:16px;margin-top:13px}
+.sut-weight-qt-card{border:2px solid #d8b4fe;border-radius:16px;overflow:hidden;background:white;padding:15px}
+.sut-weight-qt-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#faf5ff;padding:12px;border-radius:10px;margin-bottom:12px}
+.sut-weight-qt-heading>div{display:flex;align-items:center;gap:9px;min-width:0}
+.sut-weight-qt-heading strong{font-size:17px;color:#581c87;overflow-wrap:anywhere}
+.sut-weight-qt-heading>span,.sut-weight-l1-heading>span{font-size:13px;font-weight:800;color:#6b21a8}
+.sut-weight-l1-children{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.sut-weight-l1-card{border:1px solid #d6e1ec;border-left:5px solid #a78bfa;border-radius:11px;background:#f8fafc;padding:12px}
+.sut-weight-l1-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.sut-weight-l1-heading strong{color:#334155}
+.sut-weight-localtree .sut-weight-table{min-width:620px}
+.sut-weight-localtree .sut-weight-layer{padding:10px}
+@media(max-width:600px){.sut-weight-qt-card{padding:10px}.sut-weight-l1-card{padding:9px}}
+.sut-weight-funnel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;background:#f8fafc;border:1px solid #dce5ec;border-radius:14px;padding:14px;margin:13px 0}
+.sut-weight-filter{display:flex;flex-direction:column;gap:6px;min-width:0;color:#334155;font-weight:800;font-size:12px}
+.sut-weight-filter select{min-width:0;max-width:100%;width:100%;height:44px;border-radius:9px;border:1px solid #cbd5e1;background:white;padding:7px 9px}
+.sut-weight-clear{min-height:44px;border:1px solid #be185d;background:#fff1f2;color:#9d174d;border-radius:9px;padding:7px 11px;font-weight:850}
+.sut-weight-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start}
+.sut-weight-layer{min-width:0;background:white;border:1px solid #dce5ec;border-radius:13px;padding:10px}
+.sut-weight-layer-head{display:flex;flex-direction:column;gap:5px;margin:2px 0 12px;color:#312e81}
+.sut-weight-layer-head small{font-size:12px;color:#64748b}
+.sut-weight-three .sut-weight-table{min-width:430px}
+.sut-weight-three .sut-weight-table td:first-child{min-width:210px}
+.sut-weight-rowbtn{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:0;color:#243042;font-weight:700;cursor:pointer}
+.sut-weight-rowbtn:hover{text-decoration:underline}
+.sut-weight-rank{min-width:23px;min-height:23px;border-radius:8px;background:#e2e8f0;padding:3px;text-align:center;font-size:11px}
+.sut-weight-picked{background:#fdf2f8}
+.sut-weight-count,.sut-weight-percent{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.sut-weight-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.sut-weight-summary>div{padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;display:flex;flex-direction:column;gap:5px}
+.sut-weight-summary small{color:#64748b;font-size:12px}.sut-weight-summary b{font-size:20px}
+.sut-weight-focus{padding:12px 15px;margin-bottom:12px;background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;overflow-wrap:anywhere}
+.sut-weight-alltree{margin-top:16px;padding:12px;border-radius:12px;border:1px solid #dce5ec}
+.sut-weight-alltree>summary{cursor:pointer;font-weight:850;color:#5b21b6;padding:6px}
+.sut-weight-l1-tree{border-left:3px solid #d8b4fe;padding:7px 12px;margin:10px 0 10px 15px;background:#fafafa;border-radius:7px}
+.sut-weight-l1-tree summary{cursor:pointer;display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.sut-weight-l1-tree summary span{font-size:12px;color:#64748b}
+@media(max-width:1100px){.sut-weight-three{grid-template-columns:1fr}.sut-weight-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sut-weight-funnel{grid-template-columns:1fr}.sut-weight-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* V9.16.89 – Dashboard sample shares */
+.sut-weight-panel{max-width:100%;min-width:0}
+.sut-weight-scroll{overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch;border:1px solid #dce5ec;border-radius:10px;margin:10px 0 13px}
+.sut-weight-table{width:100%;min-width:780px;border-collapse:collapse;font-size:13px}
+.sut-weight-table thead th{background:#edf1f8;color:#334155;text-align:left;white-space:normal}
+.sut-weight-table td,.sut-weight-table th{padding:11px 12px;vertical-align:top;border-bottom:1px solid #e5e7eb}
+.sut-weight-table td:first-child{min-width:240px;max-width:470px;white-space:normal;overflow-wrap:anywhere}
+.sut-weight-table td:not(:first-child){min-width:95px}
+.sut-weight-track{height:7px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-top:7px}
+.sut-weight-track span{display:block;height:100%;background:#a855f7;border-radius:10px}
+.sut-weight-process{border:1px solid #dce5ec;border-radius:12px;margin:12px 0;padding:10px 14px;background:#fff}
+.sut-weight-process>summary{cursor:pointer;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#312e81;font-size:14px;padding:5px 2px}
+.sut-weight-process>summary span{font-size:12px;color:#64748b}
+.sut-weight-section{margin:15px 0}
+.sut-weight-section h4{font-size:15px;margin:5px 0;color:#4338ca}
+
+/* V9.16.89 — Vertical accordion family tree. No connector lines or fixed canvas. */
+.sut-family-legend{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 12px;color:#475569;font-size:14px;font-weight:800}
+.sut-family-legend span{display:inline-flex;align-items:center;gap:7px}
+.sut-family-dot{display:inline-block;width:14px;height:14px;border-radius:4px}
+.sut-family-dot-qt{background:#6d28d9}.sut-family-dot-l1{background:#e98a12}.sut-family-dot-l2{background:#1976bb}
+.sut-family-explainer{font-size:14px;line-height:1.55;border:1px solid #e0d5f5;background:#faf7ff;border-radius:11px;padding:12px 14px;margin:10px 0 14px;color:#4b4266}
+.sut-family-viewport{overflow:visible;width:100%;max-height:none;border:0;background:transparent}
+.sut-family-board{width:100%;min-width:0;padding:0;background:transparent}
+.sut-family-accordion{display:flex;flex-direction:column;gap:13px}
+.sut-family-tree-controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}
+.sut-family-tree-controls button{background:white;border:1px solid #c9c4d8;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:800;color:#5b21b6;cursor:pointer}
+.sut-family-tree-controls button:hover{background:#f6f0ff}
+.sut-family-group{margin:0;border:1px solid #d8c9f1;border-radius:17px;padding:9px 10px 11px;background:#f8f5ff;box-shadow:0 3px 10px rgba(55,48,110,.06)}
+.sut-family-group[open]{border-color:#bda1e8}
+.sut-family-group summary{list-style:none;cursor:pointer}
+.sut-family-group summary::-webkit-details-marker{display:none}
+.sut-family-summary{display:flex;align-items:center;gap:11px;min-width:0}
+.sut-family-summary-card{min-width:0;flex:1}
+.sut-family-expander{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-width:94px;min-height:38px;border-radius:10px;background:white;border:1px solid #cbd5e1;color:#475569;font-size:13px;font-weight:900;padding:6px 9px}
+.sut-family-expander:after{content:' ▼'}
+details[open]>summary .sut-family-expander:after{content:' ▲'}
+.sut-family-children{display:flex;flex-direction:column;gap:11px;margin:10px 0 1px 25px;padding:9px 0 1px 14px;border-left:4px solid #e1d4f7}
+.sut-family-l1group{padding:9px;border:1px solid #f2d5ae;border-radius:13px;background:#fff9ee}
+.sut-family-l1group[open]{border-color:#e5a753}
+.sut-family-l1group>.sut-family-children{border-left-color:#f6d19b;margin-left:20px;padding-left:12px}
+.sut-family-leaf-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 0}
+.sut-family-leaf{min-width:0}
+.sut-family-node{min-width:0;border-radius:12px;padding:13px 14px;color:white;box-shadow:0 2px 7px rgba(15,23,42,.10);overflow-wrap:anywhere}
+.sut-family-node-top{display:flex;align-items:flex-start;gap:9px}
+.sut-family-node-top strong{font-size:clamp(15px,1.2vw,18px);line-height:1.38;font-weight:850}
+.sut-family-rank{font-size:12px;line-height:1.3;font-weight:900;flex-shrink:0;border-radius:7px;padding:4px 7px;background:rgba(255,255,255,.24)}
+.sut-family-node-metrics{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:clamp(14px,1.15vw,17px);font-weight:900;font-variant-numeric:tabular-nums}
+.sut-family-node small{display:block;font-size:12px;margin-top:6px;opacity:.93}
+.sut-family-bar{height:8px;background:rgba(255,255,255,.24);border-radius:20px;overflow:hidden;margin-top:8px}
+.sut-family-bar i{height:100%;display:block;border-radius:20px;background:rgba(255,255,255,.88)}
+.sut-family-qt{background:linear-gradient(110deg,#7c3aed,#5b21b6)}
+.sut-family-l1{background:linear-gradient(110deg,#f29b12,#ca710a)}
+.sut-family-l2{background:linear-gradient(110deg,#278dd1,#1763ad)}
+.sut-family-selected{outline:3px solid #e879f9;outline-offset:2px}
+.sut-family-empty{font-size:15px;padding:15px;color:#64748b}
+.sut-family-node.qt{width:100%}
+@media(max-width:700px){
+ .sut-family-group{padding:7px}
+ .sut-family-summary{gap:6px}
+ .sut-family-expander{min-width:49px;font-size:0;padding:5px}
+ .sut-family-expander:after{font-size:15px}
+ .sut-family-children{margin-left:8px;padding-left:9px}
+ .sut-family-l1group>.sut-family-children{margin-left:7px;padding-left:9px}
+ .sut-family-node{padding:10px}
+ .sut-family-node-top strong{font-size:14px}
+ .sut-family-node-metrics{font-size:13px}
+}
 </style>
 <style id="sut-readable-responsive-v981">
 /* Typography and touch sizes scale without causing mobile zoom or clipped icons. */
@@ -2955,7 +3068,7 @@ async function sutRetryWithLoading(){
 }
 // GET theo người thực hiện đo. Chạy được ngay tại trang đầu trước khi START.
 function sutObserver(){return String(state.profile?.observer||'').trim()}
-// V9.16.80: explicitly expose only the needed SUT integrations to the separate ROAD module.
+// V9.16.89: explicitly expose only the needed SUT integrations to the separate ROAD module.
 window.sutRoadBridge=Object.freeze({
  open:()=>go('route'),
  observer:()=>sutObserver(),
@@ -3738,7 +3851,7 @@ function sutGpsUpdateLoadingLabel(mode){
  const el=$('sutGpsStatusMessage');if(el)el.textContent=sutGpsStatusSummary(mode);
  const badge=$('sutGpsSettingsBadge');if(badge&&sutGpsStatus[mode]==='loading')badge.innerHTML=iconText('clock',Math.floor((Date.now()-sutGpsSyncStarted[mode])/1000)+'s');
 }
-// V9.16.80: backend catalogue is authoritative ONLY when Flow explicitly declares
+// V9.16.89: backend catalogue is authoritative ONLY when Flow explicitly declares
 // catalogComplete=true. LOCATIONSTATUS.complete alone only certifies GPS STATUS pagination.
 // Without catalogComplete, legacy embedded lists remain available; never silently drop
 // unmeasured items from the selection list.
@@ -4279,7 +4392,7 @@ function sutGpsScreen(){
 }
 function sutGpsExit(){if(sutGpsBusy)return;sutGpsEditorVisible=false;go('start');}
 
-// V9.16.80: ATM and CN/PGD CREATE are separate from update-only LOCATION / LOCATIONCN.
+// V9.16.89: ATM and CN/PGD CREATE are separate from update-only LOCATION / LOCATIONCN.
 let sutGpsCreateFix=null,sutGpsCreateBusy=false,sutGpsCreateReqId=null,sutGpsCreateMode='ATM';
 function sutGpsCreateMsg(text,isError=false){
  const el=$('sutGpsCreateMessage');if(el){el.textContent=text;el.style.color=isError?'#b91c1c':'#166534';}
@@ -4637,7 +4750,7 @@ function extraFieldDefinitions(s){
   if(['TSATM02','TSATM08'].includes(code)&&['KQ_TS','NQ_TS'].includes(proc)&&!result.some(f=>/số\s+giao\s+dịch/i.test(f.label||''))){
    result.push({col:result.some(f=>f.col==='AJ')?'AQ':'AJ',label:'Số giao dịch',required:true});
   }
-  // V9.16.80: HUB-only corrective adjustments, including RUNNING/HOLD snapshots.
+  // V9.16.89: HUB-only corrective adjustments, including RUNNING/HOLD snapshots.
   if(['TQDN_HUB23','TQDN_HUB24'].includes(code)){
     for(let i=result.length-1;i>=0;i--){
       if(String(result[i].label||'').trim().toLowerCase()==='số lệnh nhận quỹ')result.splice(i,1);
@@ -5033,7 +5146,7 @@ function saveExtraEdit(id){
  const out={...(r.special||{}),...sutReadMoneyElements($('modalBody'),'[data-edit-special]','data-edit-special')};
  sutCashNormalizeSpecial(r.step,out); r.special=out; r.note=$('editExtraNote')?.value||r.note||''; rememberSpecial(r.step,out); sutEnqueue('UPDATE',r,'STOPPED'); save(); viewSaved(listScopedToL2);
 }
-// V9.16.80: independent RunIDs even for identical process/L1/L2 while another is HOLD.
+// V9.16.89: independent RunIDs even for identical process/L1/L2 while another is HOLD.
 // Do not delete, finish, or reuse the previously held record; it remains in Pending.
 function sutNewSameStep(){
  const s=step();if(!s||s.manual||parallelEnabledForCurrentStep())return;
@@ -5562,6 +5675,7 @@ const SUT_DASH_MENUBAR=[
  ['overview',uiIcon('dashboard'),'Tổng quan','Các chỉ số, SUT bình quân và tình hình mẫu đo'],
  ['trends',uiIcon('trend'),'Xu hướng SUT','Biểu đồ SUT theo ngày, xếp hạng quy trình và thao tác'],
  ['l2',uiIcon('list'),'Chi tiết L2','SUT trung bình, ngắn nhất, dài nhất theo bước'],
+ ['weights',uiIcon('trend'),'Phễu tỷ trọng QT/L1/L2','Xếp trong từng QT hoặc xếp ALL · 3 tầng QT → L1 → L2'],
  ['recheck',uiIcon('warning'),'Đo lại 15%','Mẫu tự đo cao hơn chuẩn BTK và danh sách ngoại lệ'],
  ['compare',uiIcon('compare'),'So sánh HN/HCM','Đối chiếu cùng bước/JD giữa hai đơn vị'],
  ['other',uiIcon('folder'),'Công việc khác','Tỷ trọng công việc chính/khác theo ngày và JD'],
@@ -5579,9 +5693,124 @@ function sutDashboardChoosePanel(id){
  const next=document.getElementById('sutDashSectionMenu');if(next)next.scrollLeft=scrollLeft;
 }
 function sutDashboardMenuHTML(){return `<nav class="sut-dash-section-menu" id="sutDashSectionMenu" role="tablist" aria-label="Các nhóm phân tích Dashboard SUT">${SUT_DASH_MENUBAR.map(([id,emoji,label])=>`<button type="button" role="tab" id="sutDashMenu-${id}" aria-controls="sutDashActiveContent" aria-selected="${sutDashActivePanel===id?'true':'false'}" class="${sutDashActivePanel===id?'active':''}" data-action="sutDashMenuSelect" data-panel="${id}"><span class="sut-dash-menu-icon" aria-hidden="true">${emoji}</span><span>${label}</span></button>`).join('')}</nav>`}
+// V9.16.89: sample-count share, NOT time share. One valid STOPPED RunID = one sample.
+// Reuse sutStepExportMeasure for the same SUT-validity rule used in Admin per-step exports:
+// start/end chronology + usable net SUT + valid quantity (or legitimate default quantity 1).
+
+// V9.16.89: hierarchical sample-count distribution, always 1 valid STOPPED RunID = 1 sample.
+// Each percentage uses its IMMEDIATE PARENT denominator: process / all, L1 / process, L2 / L1.
+
+// V9.16.89. LOCAL ranking is nested by QT -> L1 -> L2. ALL ranking is global,
+// but L1/L2 retain their full process/parent keys to prevent merging unrelated steps.
+let sutWeightProcess='',sutWeightL1='',sutWeightL2='',sutWeightRankingMode='LOCAL';
+function sutWeightProcessKey(r){return [r.step?.sourceSystem||r.profile?.unit||'',r.step?.processCode||'',r.step?.process||''].join('¦');}
+function sutWeightL1Key(r){return String(r.step?.l1||'Không xác định');}
+function sutWeightL2Key(r){return [r.step?.stepCode||'',r.step?.l2||'Không xác định'].join('¦');}
+function sutWeightGroup(records,keyFn,labelFn){
+ const groups=new Map();
+ for(const r of records){
+  const key=keyFn(r),label=labelFn(r);
+  if(!groups.has(key))groups.set(key,{key,label,rows:[],samples:0});
+  const g=groups.get(key);g.samples++;g.rows.push(r);
+ }
+ return [...groups.values()].sort((a,b)=>b.samples-a.samples||a.label.localeCompare(b.label,'vi',{numeric:true}));
+}
+function sutWeightChoice(id,caption,items,selected,allLabel){
+ return `<label class="sut-weight-filter"><span>${E(caption)}</span><select id="${id}" data-sut-weight-filter="1"><option value="">${E(allLabel)}</option>${items.map(g=>`<option value="${E(g.key)}" ${g.key===selected?'selected':''}>${E(g.label)} — ${g.samples.toLocaleString('vi-VN')} mẫu</option>`).join('')}</select></label>`;
+}
+function sutWeightRankRows(items,total,chosen,action){
+ return items.map((g,i)=>{
+  const pct=total?100*g.samples/total:0;
+  const selected=g.key===chosen;
+  const interactive=['sutWeightPickProcess','sutWeightPickL1','sutWeightPickL2'].includes(action);
+  const content=`<span class="sut-weight-rank">${i+1}</span><span>${E(g.label)}</span>`;
+  return `<tr class="${selected?'sut-weight-picked':''}"><td>${interactive?`<button type="button" class="sut-weight-rowbtn" data-action="${action}" data-weight-key="${E(g.key)}">${content}</button>`:`<span class="sut-weight-rowbtn">${content}</span>`}<div class="sut-weight-track"><span style="width:${pct.toFixed(2)}%"></span></div></td><td class="sut-weight-count">${g.samples.toLocaleString('vi-VN')}</td><td class="sut-weight-percent">${sutAdvNum(pct,1)}%</td></tr>`;
+ }).join('')||'<tr><td colspan="3">Không có mẫu hợp lệ</td></tr>';
+}
+function sutWeightTable(title,subtitle,items,total,chosen='',action=''){
+ return `<section class="sut-weight-layer"><div class="sut-weight-layer-head"><strong>${E(title)}</strong><small>${E(subtitle)}</small></div><div class="sut-weight-scroll"><table class="sut-weight-table"><thead><tr><th>Nhóm / bước (${items.length})</th><th>Mẫu hợp lệ</th><th>Tỷ trọng</th></tr></thead><tbody>${sutWeightRankRows(items,total,chosen,action)}</tbody></table></div></section>`;
+}
+// V9.16.89: ONE connected family-tree surface, QT -> L1 -> L2, all nodes and shares visible.
+function sutWeightNode(kind,title,samples,pct,rank,sub,chosen=false){
+ const percent=Number.isFinite(pct)?pct:0;
+ return `<div class="sut-family-node sut-family-${kind} ${chosen?'sut-family-selected':''}" title="${E(title)}"><div class="sut-family-node-top"><span class="sut-family-rank">#${rank}</span><strong>${E(title)}</strong></div><div class="sut-family-node-metrics"><b>${Number(samples).toLocaleString('vi-VN')} mẫu</b><span>${sutAdvNum(percent,1)}%</span></div><div class="sut-family-bar"><i style="width:${Math.min(100,Math.max(0,percent)).toFixed(2)}%"></i></div><small>${E(sub)}</small></div>`;
+}
+
+function sutDashboardWeightPanel(stopped){
+ const valid=stopped.filter(r=>sutStepExportMeasure(r).valid),allValid=valid.length,excluded=stopped.length-allValid;
+ const processes=sutWeightGroup(valid,sutWeightProcessKey,r=>[r.step?.process||'—',r.step?.sourceSystem||r.profile?.unit||'—',r.step?.processCode||'—'].join(' · '));
+ if(sutWeightProcess&&!processes.some(p=>p.key===sutWeightProcess)){sutWeightProcess='';sutWeightL1='';sutWeightL2='';}
+ const chosenProcess=processes.find(p=>p.key===sutWeightProcess)||null;
+ const l1Choices=sutWeightGroup(chosenProcess?.rows||[],sutWeightL1Key,r=>sutWeightL1Key(r));
+ if(sutWeightL1&&!l1Choices.some(g=>g.key===sutWeightL1)){sutWeightL1='';sutWeightL2='';}
+ const chosenL1=l1Choices.find(g=>g.key===sutWeightL1)||null;
+ const l2Choices=sutWeightGroup(chosenL1?.rows||[],sutWeightL2Key,r=>`${r.step?.stepCode||'—'} · ${r.step?.l2||'Không xác định'}`);
+ if(sutWeightL2&&!l2Choices.some(g=>g.key===sutWeightL2))sutWeightL2='';
+ const local=sutWeightRankingMode==='LOCAL';
+ // Global ranks use the full ancestry as key. Thus same named L1 in different QTs stays distinct.
+ const globalL1=sutWeightGroup(valid,r=>sutWeightProcessKey(r)+'⟡'+sutWeightL1Key(r),r=>[r.step?.process||'—',r.step?.sourceSystem||r.profile?.unit||'—',sutWeightL1Key(r)].join(' · '));
+ const globalL2=sutWeightGroup(valid,r=>sutWeightProcessKey(r)+'⟡'+sutWeightL1Key(r)+'⟡'+sutWeightL2Key(r),r=>[r.step?.process||'—',r.step?.sourceSystem||r.profile?.unit||'—',sutWeightL1Key(r),r.step?.l2||'—'].join(' · '));
+ const globalL1Ranks=new Map(globalL1.map((g,i)=>[g.key,i+1]));
+ const globalL2Ranks=new Map(globalL2.map((g,i)=>[g.key,i+1]));
+ const shownProcesses=chosenProcess?[chosenProcess]:processes;
+ const family=shownProcesses.map((p,pi)=>{
+   const allL1=sutWeightGroup(p.rows,sutWeightL1Key,r=>sutWeightL1Key(r));
+   // Filtering narrows the visible L1 only when a QT and L1 were explicitly selected.
+   const visibleL1=p.key===chosenProcess?.key&&chosenL1?[chosenL1]:allL1;
+   const pctQT=allValid?100*p.samples/allValid:0;
+   const qtNode=sutWeightNode('qt',p.label,p.samples,pctQT,processes.findIndex(x=>x.key===p.key)+1,'% trên tổng mẫu hợp lệ',p.key===sutWeightProcess);
+   const l1Nodes=visibleL1.map(l=>{
+     const steps=sutWeightGroup(l.rows,sutWeightL2Key,r=>`${r.step?.stepCode||'—'} · ${r.step?.l2||'Không xác định'}`);
+     const pctL1=local?(p.samples?100*l.samples/p.samples:0):(allValid?100*l.samples/allValid:0);
+     const rkL1=local?allL1.findIndex(x=>x.key===l.key)+1:globalL1Ranks.get(p.key+'⟡'+l.key);
+     const l1node=sutWeightNode('l1',l.label,l.samples,pctL1,rkL1,local?'% trên QT cha':'% trên ALL',l.key===sutWeightL1&&p.key===sutWeightProcess);
+     const l2nodes=steps.map((step,i)=>{
+       const pctL2=local?(l.samples?100*step.samples/l.samples:0):(allValid?100*step.samples/allValid:0);
+       const rkL2=local?i+1:globalL2Ranks.get(p.key+'⟡'+l.key+'⟡'+step.key);
+       return `<div class="sut-family-leaf">${sutWeightNode('l2',step.label,step.samples,pctL2,rkL2,local?'% trên L1 cha':'% trên ALL',step.key===sutWeightL2&&l.key===sutWeightL1&&p.key===sutWeightProcess)}</div>`;
+     }).join('');
+     const expandL1=Boolean(chosenL1&&chosenProcess?.key===p.key&&chosenL1.key===l.key);
+     return `<details class="sut-family-group sut-family-l1group" ${expandL1?'open':''}><summary class="sut-family-summary"><div class="sut-family-summary-card">${l1node}</div><span class="sut-family-expander">L2</span></summary><div class="sut-family-children"><div class="sut-family-leaf-list">${l2nodes||'<div class="sut-family-empty">Không có L2 hợp lệ.</div>'}</div></div></details>`;
+   }).join('');
+   // One default open QT, others collapsed. Explicit QT selection opens that QT.
+   const expandQT=chosenProcess?chosenProcess.key===p.key:pi===0;
+   return `<details class="sut-family-group sut-family-qtgroup" ${expandQT?'open':''}><summary class="sut-family-summary"><div class="sut-family-summary-card">${qtNode}</div><span class="sut-family-expander">L1</span></summary><div class="sut-family-children">${l1Nodes||'<div class="sut-family-empty">Chưa có L1 hợp lệ.</div>'}</div></details>`;
+ }).join('');
+ const msg=local?'TRONG TỪNG QT: QT xếp theo tổng số mẫu; L1 xếp trong QT cha; L2 xếp trong L1 cha.':'XẾP ALL: thứ hạng L1/L2 tính toàn hệ thống (theo đầy đủ QT + L1 + L2); cây cha–con vẫn giữ nguyên.';
+ return `<section class="sut-adv-section sut-weight-panel">
+ <h3>CÂY GIA PHẢ MẪU ĐO HỢP LỆ · QT → L1 → L2</h3>
+ <p class="sut-adv-note"><b>1 RunID STOPPED hợp lệ = 1 mẫu.</b> Các nhánh giữ đúng quan hệ cha/con. Tất cả QT, L1 và L2 được hiển thị trong <b>một biểu đồ</b>, mỗi tầng có số mẫu, thứ hạng và tỷ trọng. Không dùng thời gian SUT để tính tỷ trọng.</p>
+ <div class="sut-weight-summary"><div><small>STOPPED</small><b>${stopped.length.toLocaleString('vi-VN')}</b></div><div><small>HỢP LỆ</small><b>${allValid.toLocaleString('vi-VN')}</b></div><div><small>MẪU LOẠI</small><b>${excluded.toLocaleString('vi-VN')}</b></div><div><small>SỐ QUY TRÌNH</small><b>${processes.length.toLocaleString('vi-VN')}</b></div></div>
+ <div class="sut-weight-mode" role="group" aria-label="Chế độ xếp hạng"><button type="button" data-action="sutWeightLocalMode" class="${local?'active':''}" aria-pressed="${local}">XẾP TRONG TỪNG QT</button><button type="button" data-action="sutWeightAllMode" class="${!local?'active':''}" aria-pressed="${!local}">XẾP ALL · GLOBAL</button></div>
+ <div class="sut-weight-funnel">
+ ${sutWeightChoice('sutWeightProcessFilter','LỌC QUY TRÌNH',processes,sutWeightProcess,'Tất cả quy trình')}
+ ${sutWeightChoice('sutWeightL1Filter','LỌC L1 CỦA QUY TRÌNH',l1Choices,sutWeightL1,'Tất cả L1')}
+ ${sutWeightChoice('sutWeightL2Filter','ĐÁNH DẤU L2 CỦA L1',l2Choices,sutWeightL2,'Tất cả L2')}
+ <button class="sut-weight-clear" type="button" data-action="sutWeightClear">XÓA BỘ LỌC</button>
+ </div>
+ <div class="sut-family-legend"><span><i class="sut-family-dot sut-family-dot-qt"></i>QT (tầng 1)</span><span><i class="sut-family-dot sut-family-dot-l1"></i>L1 – cam (tầng 2)</span><span><i class="sut-family-dot sut-family-dot-l2"></i>L2 – xanh (tầng 3)</span></div>
+ <div class="sut-family-explainer">${E(msg)} <b>Nhấn vào QT để mở L1; nhấn vào L1 để mở L2.</b> Toàn bộ nhánh con nằm bên trong khung cha, không cần đường nối. Mỗi cấp xếp theo số mẫu hợp lệ giảm dần.</div>
+ <div class="sut-family-tree-controls"><button type="button" data-action="sutWeightExpandAll">MỞ TOÀN BỘ QT + L1</button><button type="button" data-action="sutWeightCollapseAll">THU GỌN TẤT CẢ</button></div>
+ <div class="sut-family-viewport"><div class="sut-family-board"><div class="sut-family-accordion">${family||'<div class="sut-family-empty">Không có mẫu hợp lệ.</div>'}</div></div></div>
+ </section>`;
+}
+function sutWeightUpdate(field,value){
+ if(field==='process'){sutWeightProcess=value;sutWeightL1='';sutWeightL2='';}
+ else if(field==='l1'){sutWeightL1=value;sutWeightL2='';}
+ else if(field==='l2'){sutWeightL2=value;}
+ else{sutWeightProcess='';sutWeightL1='';sutWeightL2='';}
+ sutDashboardRender();
+}
+function sutWeightPick(action,el){
+ const key=el.dataset.weightKey||'';
+ if(action==='sutWeightPickProcess')return sutWeightUpdate('process',key);
+ if(action==='sutWeightPickL1')return sutWeightUpdate('l1',key);
+ if(action==='sutWeightPickL2')return sutWeightUpdate('l2',key);
+}
 function sutDashboardOnePanel(id,stopped,all,ctx){
  if(id==='overview')return `${ctx.kpis}${ctx.leaders}<p class="sut-dash-disclaimer">SUT trung bình = SUT ròng hợp lệ / số lượng giao dịch hoặc số máy nếu bước có chỉ tiêu; không có chỉ tiêu thì dùng nguyên SUT. HOLD >10 phút được tách để rà soát. Mỗi RunID là một mẫu.</p>`;
  if(id==='trends')return `<div class="sut-dash-charts">${sutDashboardSutLine(stopped)}${sutDashTopCard('TOP QUY TRÌNH ĐƯỢC ĐO NHIỀU NHẤT',ctx.processRanks)}${sutDashTopCard('TOP NHÓM L1',ctx.l1Ranks)}${sutDashTopCard('TOP THAO TÁC L2',ctx.stepRanks)}${sutDashStepTimeChart(ctx.stepRanks)}</div>`;
+ if(id==='weights')return sutDashboardWeightPanel(stopped);
  if(id==='l2'){
   const summary=sutAdvSummaries(stopped.map(sutAdvMoneyRow));
   const data=summary.map(s=>[s.unit,s.step?.process||'',s.step?.role||'',s.step?.stepCode||'',s.step?.l2||'',s.count,s.valid,s.avg,s.min,s.max,s.total,s.hold]);
@@ -5693,6 +5922,7 @@ function sutDashboardRender(){
    ${panel}
   </div>
  </div>`;
+
 }
 function infoModal(){const s=step();if(!s)return;openModal('THÔNG TIN L1 / L2',`<div class="saved-count">Thông tin của đúng thao tác L2 đang chọn, không hiển thị các bước khác.</div><div class="form-grid"><div class="info-card"><b>QUY TRÌNH</b><br>${E(s.process)} (${E(s.sourceProcessCode||s.processCode)})</div><div class="info-card"><b>CHỨC DANH & JD</b><br>${E(s.role)} · ${E(s.jd)}</div></div><h3 style="color:#c57c1b;margin:17px 0 9px">NHÓM L1 HIỆN TẠI</h3><div class="info-card l1">${E(visibleL1(s)||s.l1||'Chưa nhập')}</div><h3 style="color:#227fc4;margin:17px 0 9px">THAO TÁC L2 HIỆN TẠI</h3><div class="info-card l2"><b>${E(s.stepCode||'Tự nhập')}</b> · ${E(s.l2||'Chưa nhập')}</div>`,'','saved')}
 
@@ -6010,7 +6240,7 @@ function colsForRecord(r){
 function excelCol(n){let v='';while(n>0){n--;v=String.fromCharCode(65+n%26)+v;n=Math.floor(n/26)}return v}
 // Export uses the actual Excel-column identity AND label, not just the label.
 // Different processes may reuse the same label for different columns.
-function sutExtraHeaderList(records=[]){
+function sutExtraHeaderList(records=[],scope=null){
  const found=new Map();
  const add=(col,label)=>{col=String(col||'').trim().toUpperCase();label=String(label||'').trim();
   if(!col||!label)return;const id=col+'|'+label;
@@ -6021,8 +6251,12 @@ function sutExtraHeaderList(records=[]){
   }
  };
  // Column identity includes BOTH source letter and business label; no packed notes.
- for(const s of [...DATA,...records.map(r=>r.step).filter(Boolean)]){
-  for(const f of extraFieldDefinitions(s))add(f.col,f.label||f.col);
+ // Master definitions for the exact sheet process (plus old snapshot definitions).
+ // Null scope is the original full-system dictionary used by TỔNG HỢP MẪU.
+ const master=scope?DATA.filter(s=>String(s.sourceSystem||'VCBC')===scope.source&&String(s.processCode||'TU_NHAP')===scope.code):DATA;
+ for(const step of [...master,...records.map(r=>r.step).filter(Boolean)]){
+  if(scope&&(String(step.sourceSystem||'VCBC')!==scope.source||String(step.processCode||'TU_NHAP')!==scope.code))continue;
+  for(const f of extraFieldDefinitions(step))add(f.col,f.label||f.col);
  }
  return [...found.values()].sort((a,b)=>a.col.localeCompare(b.col,'en',{numeric:true})||a.label.localeCompare(b.label,'vi'));
 }
@@ -6122,10 +6356,24 @@ async function exportExcel(overrideRecords=null,adminExport=false){
   if(rows.some(row=>row.length!==unified.length))throw Error('Không khớp số cột với tiêu đề (tiêu đề '+unified.length+', dữ liệu '+(rows.find(row=>row.length!==unified.length)||[]).length+').');
   const hiddenHoldCols=sutHoldHiddenColumns(sutHoldMaxForExport(records));
   const widths=unified.map((_,i)=>i===10?48:i===11?75:i===14?44:i<10?19:24);
-  const makeSheet=(name,recordsForSheet)=>({name,rows:[unified,...recordsForSheet.map(r=>exportRow(r))],
-   widths,hiddenColumns:hiddenHoldCols,headerRows:[0]});
+  const makeSheet=(name,recordsForSheet,scope=null)=>{
+   // Total sheet retains all possible extra columns. Process sheets include only
+   // master and historical field definitions belonging to THAT process.
+   if(!scope)return {name,rows:[unified,...recordsForSheet.map(r=>exportRow(r))],widths,hiddenColumns:hiddenHoldCols,headerRows:[0]};
+   const processExtra=sutExtraHeaderList(recordsForSheet,scope);
+   const headers=[...core,...processExtra.map(f=>f.heading),...SUT_CASH_EXPORT_LABELS,...auditCols,'Phân loại công việc','Điểm nghẽn BTK'];
+   const mapRow=r=>[...colsForRecord(r),...processExtra.map(f=>sutExtraRecordValue(r,f)),
+    ...[r.special?.cashCurrencyType||(r.special?.cashMode==='FOREIGN'?'Ngoại tệ':r.special?.cashMode==='VND'?'VND':''),
+     r.special?.cashRoundAmount||'',r.special?.cashRoundBundles||'',r.special?.cashLooseAmount||'',
+     r.special?.cashLooseBundles||'',r.special?.cashForeignAmount||'',
+     r.special?.cashForeignCode==='OTHER'?(r.special?.cashForeignOther||''):r.special?.cashForeignCode||''],
+    ...sutExportAuditValues(r),r.step?.workCategory||'',r.special?.btkBottleneck||''];
+   const values=recordsForSheet.map(mapRow);
+   if(values.some(row=>row.length!==headers.length))throw Error('Sheet '+name+': lệch cột dữ liệu / tiêu đề.');
+   return {name,rows:[headers,...values],widths:headers.map((_,i)=>i===10?48:i===11?75:i===14?44:i<10?19:24),hiddenColumns:sutHoldHiddenColumns(sutHoldMaxForExport(recordsForSheet)),headerRows:[0]};
+  };
   const sheets=[makeSheet('TỔNG HỢP MẪU',records),{name:'TỪ ĐIỂN Ô NHẬP',rows:specialDictionary.rows,widths:[27,85,22,54,29,21,40,70],headerRows:[0]},{name:'DỮ LIỆU GỐC (KT)',rows:[['Mã định danh mẫu đo (RunID)',...specialDictionary.rawInfo.map(x=>x.heading)],...records.map(r=>[r.id||'',...rawSpecial.map(key=>r.special?.[key]??'')])],widths:[33,...rawSpecial.map(()=>35)],headerRows:[0]}];
-  // Retain the same headers, order, field definitions, HOLD layout and formats on ALL sheets.
+  // Individual process sheets keep fixed core/audit columns, but scope extra input fields to their own process.
   const groups=new Map();
   records.forEach(r=>{
    const k=[r.step?.sourceSystem|| (String(r.profile?.unit||'').toUpperCase().startsWith('HUB')?'HUB':'VCBC'),r.step?.processCode||'TU_NHAP'].join('|');
@@ -6135,7 +6383,7 @@ async function exportExcel(overrideRecords=null,adminExport=false){
   for(const [key,group] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'vi'))){
    const [source,code]=key.split('|');let base=(source+'_'+code).replace(/[\\/\[\]\*\?\:]/g,'_').slice(0,31)||'QUY_TRINH';
    let sheetName=base,idx=2;while(used.has(sheetName)){sheetName=base.slice(0,27)+'_'+idx++;}
-   used.add(sheetName);sheets.push(makeSheet(sheetName,group));
+   used.add(sheetName);sheets.push(makeSheet(sheetName,group,{source,code}));
   }
   const file=buildXlsx(sheets);downloadBlob(file,`${adminExport?'SUT_ADMIN':'SUT'}_${ymd(now())}_${records.length}_mau.xlsx`);
  }catch(e){console.error(e);alertMsg('Không xuất được Excel: '+String(e.message||e).slice(0,180))}
@@ -6427,8 +6675,12 @@ function tick(){
  if(net)net.textContent=clock(c.net);
  if(hold)hold.textContent=clock(c.hold);
 }
-function act(action,el){if(isReason()&&action!=='saveReason'&&action!=='saveActionReason'&&action!=='cancelReasonModal')return;if(state.screen==='review'){if(action==='info')return sutReviewInfo();if(action==='viewHolds')return sutReviewHolds();if(action==='sutReviewBack')return sutReviewBack();if(!['closeModal'].includes(action))return;}switch(action){case'sutRouteOpen':window.sutRouteOpen();break;case'sutRouteStart':void window.sutRouteStart();break;case'sutRouteStop':void window.sutRouteStop();break;case'sutRouteNote':void window.sutRouteAddNote();break;case'sutRoadConfirmSend':void window.sutRouteAddNote();break;case'sutRoadCloseDetails':window.sutRoadCloseDetails();break;case'sutRoadResume':void window.sutRoadOpenDetails(el.dataset.id);break;case'sutRoadMarkStart':window.sutRoadMarkStart();break;case'sutRoadMarkEnd':window.sutRoadMarkEnd();break;case'sutRoadRetry':void window.sutRoadRetry();break;case'sutRouteExport':void window.sutRouteExport();break;case'sutRouteJson':void window.sutRouteExportJSON();break;case'sutGpsNewAtm':sutGpsNewAtm();break;case'sutGpsNewCn':sutGpsNewCn();break;case'sutGpsCreateClose':sutGpsCreateClose();break;case'sutGpsCreateLocate':sutGpsCreateLocate();break;case'sutGpsCreateSubmit':void sutGpsCreateSubmit();break;case'sutGpsOpen':sutGpsOpen();break;case'sutGpsExit':sutGpsExit();break;case'sutGpsLocate':sutGpsLocate();break;case'sutGpsEditorToggle':sutGpsEditorToggle();break;case'sutGpsEditorTable':sutGpsEditorChangeLayout('table');break;case'sutGpsEditorCards':sutGpsEditorChangeLayout('cards');break;case'sutGpsRefreshStatus':void sutGpsRefreshStatuses();break;case'sutGpsExportExcel':sutGpsExportExcel();break;case'sutGpsConfirmYes':sutGpsConfirmChoice(true);break;case'sutGpsConfirmCancel':sutGpsConfirmChoice(false);break;case'sutGpsSetMode':sutGpsSetMode(el.dataset.mode);break;case'sutAtmPickerToggle':sutAtmPickerToggle();break;case'sutAtmPick':sutAtmPick(el.dataset.id);break;case'sutGpsShowLocation':sutGpsShowLocation(el.dataset.id,el.dataset.mode);break;case'sutAtmClear':sutAtmClear();break;case'sutExportOtherByJD':sutExportOtherByJD();break;case'new':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('profile');break;case'manual':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('manual');break;case'profileNext':if(setProfileFromForm()){state.process='';go('process')}break;case'chooseProcess':{state.process=el.dataset.value;const selected=roleData().find(x=>x.processCode===state.process);if(selected)ensureSession(selected);state.l1='';go('l1');break;}case'chooseL1':state.l1=groups()[Number(el.dataset.index)]||'';go('l2');break;case'chooseStep':{const s=DATA.find(x=>x.id===el.dataset.id);state.parallelPair=null;state.stepId=s?.id||'';state.manualStep=null;const pending=pendingForStep(s);const active=pending.find(x=>!x.activeHold);state.selectedRunId=active?.id||'';state.draft=newStepDraft(s,active||null);go('measure');break;}case'chooseParallelStep':{const s=DATA.find(x=>x.id===el.dataset.id);if(!s||!parallelMappedSteps(s).length){alertMsg('Không có bước KN/chứng kiểm tương ứng để ghép đo.');break;}state.parallelPair=null;state.stepId=s.id;state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');if(!pending.length)openParallelSetup();else alertMsg('Đang có mẫu chưa STOP. Hãy kết thúc hoặc tiếp tục mẫu đó trước khi mở cấu hình song song.');break;}case'manualNext':setManualFromForm();break;case'sutNewSameStep':sutNewSameStep();break;case'start':start();break;case'stop':stop();break;case'sutStopConfirmSave':sutStopConfirmSave();break;case'sutStopReturnToInputs':sutStopReturnToInputs();break;case'hold':hold();break;case'discard':discard();break;case'info':infoModal();break;case'viewSaved':viewSaved(state.screen==='measure');break;case'sutDashboard':if(sutAdminVerified)sutDashboard();else sutAskAdmin();break;case'sutDashMenuSelect':sutDashboardChoosePanel(el.dataset.panel);break;case'sutDashExportProcessed':sutDashExportProcessed();break;case'sutStepExportDownload':sutStepExportDownload();break;case'sutDashSaveVolume':sutDashSaveVolume();break;case'sutDashDrill':sutDashboardDrill(el);break;case'viewPending':viewPending(state.screen==='measure');break;case'viewHolds':viewHolds(state.screen==='measure');break;case'recordHolds':viewRecordHolds(el.dataset.id);break;case'saveReason':saveReason();break;case'saveActionReason':saveActionReason(el);break;case'cancelReasonModal':cancelReasonModal();break;case'editExtra':editRecordExtra(el.dataset.id);break;case'saveExtraEdit':saveExtraEdit(el.dataset.id);break;case'closeModal':closeModal();break;case'clearDate':state.date='';save();if(state.modalScope==='holds')viewHolds();else viewSaved(listScopedToL2);break;case'saveCode':break;case'editManual':editManual(el.dataset.id);break;case'saveManualEdit':saveManualEdit(el.dataset.id);break;case'backToSaved':viewSaved(listScopedToL2);break;case'backToPending':viewPending(listScopedToL2);break;case'endSession':endSession();break;case'sutConfirmEndSession':sutConfirmEndSession();break;case'deleteRecord':deleteRecord(el.dataset.id);break;case'resume':resume(el.dataset.id);break;case'clearListExportDate':state.exportDate='';save();viewSaved(listScopedToL2);break;case'clearExportDate':state.exportDate='';save();render();break;case'export':exportExcel();break;case'sutBridgeExport':sutBridgeExport();break;case'sutBridgeChoose':sutBridgeChoose();break;case'sutBridgeCancel':sutBridgeClose();break;case'sutBridgeVerify':void sutBridgeVerify();break;case'sutBridgeSend':void sutBridgeSend();break;case'sutBridgeReceiptDownload':sutBridgeReceiptDownload();break;case'sutBridgeReceiptChoose':sutBridgeReceiptChoose();break;case'sutClearLocal':sutClearLocal();break;case'sutRetry':void sutRetryWithLoading();break;case'sutGet':void sutGetRemote();break;case'sutAdminConfirm':sutAdminConfirm();break;case'sutViewAdmin':viewAdmin();break;case'sutAdminExport':sutAdminExport();break;case'sutReportOpen':sutReportOpen();break;case'sutReportExport':void sutReportExport();break;case'sutViewDetail':sutViewDetail(el.dataset.id);break;case'sutReviewBack':sutReviewBack();break;case'openParallelSetup':openParallelSetup();break;case'saveParallelSetup':saveParallelSetup();break;case'removeParallelSetup':removeParallelSetup();break;case'parallelStartAll':parallelStartAll();break;case'parallelStopAll':parallelStopAll();break;case'parallelHoldAll':parallelHoldAll();break;case'sutAdminToggleFilters':sutAdminToggleFilters();break;case'sutClearSearch':sutClearSearch();break;case'sutViewCards':sutSetListView('cards');break;case'sutViewTable':sutSetListView('table');break;case'sutPagePrev':sutMovePage(-1);break;case'sutPageNext':sutMovePage(1);break;}}
+function act(action,el){if(isReason()&&action!=='saveReason'&&action!=='saveActionReason'&&action!=='cancelReasonModal')return;if(state.screen==='review'){if(action==='info')return sutReviewInfo();if(action==='viewHolds')return sutReviewHolds();if(action==='sutReviewBack')return sutReviewBack();if(!['closeModal'].includes(action))return;}switch(action){case'sutRouteOpen':window.sutRouteOpen();break;case'sutRouteStart':void window.sutRouteStart();break;case'sutRouteStop':void window.sutRouteStop();break;case'sutRouteNote':void window.sutRouteAddNote();break;case'sutRoadConfirmSend':void window.sutRouteAddNote();break;case'sutRoadCloseDetails':window.sutRoadCloseDetails();break;case'sutRoadResume':void window.sutRoadOpenDetails(el.dataset.id);break;case'sutRoadMarkStart':window.sutRoadMarkStart();break;case'sutRoadMarkEnd':window.sutRoadMarkEnd();break;case'sutRoadRetry':void window.sutRoadRetry();break;case'sutRouteExport':void window.sutRouteExport();break;case'sutRouteJson':void window.sutRouteExportJSON();break;case'sutGpsNewAtm':sutGpsNewAtm();break;case'sutGpsNewCn':sutGpsNewCn();break;case'sutGpsCreateClose':sutGpsCreateClose();break;case'sutGpsCreateLocate':sutGpsCreateLocate();break;case'sutGpsCreateSubmit':void sutGpsCreateSubmit();break;case'sutGpsOpen':sutGpsOpen();break;case'sutGpsExit':sutGpsExit();break;case'sutGpsLocate':sutGpsLocate();break;case'sutGpsEditorToggle':sutGpsEditorToggle();break;case'sutGpsEditorTable':sutGpsEditorChangeLayout('table');break;case'sutGpsEditorCards':sutGpsEditorChangeLayout('cards');break;case'sutGpsRefreshStatus':void sutGpsRefreshStatuses();break;case'sutGpsExportExcel':sutGpsExportExcel();break;case'sutGpsConfirmYes':sutGpsConfirmChoice(true);break;case'sutGpsConfirmCancel':sutGpsConfirmChoice(false);break;case'sutGpsSetMode':sutGpsSetMode(el.dataset.mode);break;case'sutAtmPickerToggle':sutAtmPickerToggle();break;case'sutAtmPick':sutAtmPick(el.dataset.id);break;case'sutGpsShowLocation':sutGpsShowLocation(el.dataset.id,el.dataset.mode);break;case'sutAtmClear':sutAtmClear();break;case'sutExportOtherByJD':sutExportOtherByJD();break;case'new':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('profile');break;case'manual':if($('sutObserverHome'))sutStoreObserver($('sutObserverHome').value);go('manual');break;case'profileNext':if(setProfileFromForm()){state.process='';go('process')}break;case'chooseProcess':{state.process=el.dataset.value;const selected=roleData().find(x=>x.processCode===state.process);if(selected)ensureSession(selected);state.l1='';go('l1');break;}case'chooseL1':state.l1=groups()[Number(el.dataset.index)]||'';go('l2');break;case'chooseStep':{const s=DATA.find(x=>x.id===el.dataset.id);state.parallelPair=null;state.stepId=s?.id||'';state.manualStep=null;const pending=pendingForStep(s);const active=pending.find(x=>!x.activeHold);state.selectedRunId=active?.id||'';state.draft=newStepDraft(s,active||null);go('measure');break;}case'chooseParallelStep':{const s=DATA.find(x=>x.id===el.dataset.id);if(!s||!parallelMappedSteps(s).length){alertMsg('Không có bước KN/chứng kiểm tương ứng để ghép đo.');break;}state.parallelPair=null;state.stepId=s.id;state.manualStep=null;const pending=pendingForStep(s);state.selectedRunId=pending[0]?.id||'';state.draft=newStepDraft(s,pending[0]);go('measure');if(!pending.length)openParallelSetup();else alertMsg('Đang có mẫu chưa STOP. Hãy kết thúc hoặc tiếp tục mẫu đó trước khi mở cấu hình song song.');break;}case'manualNext':setManualFromForm();break;case'sutNewSameStep':sutNewSameStep();break;case'start':start();break;case'stop':stop();break;case'sutStopConfirmSave':sutStopConfirmSave();break;case'sutStopReturnToInputs':sutStopReturnToInputs();break;case'hold':hold();break;case'discard':discard();break;case'info':infoModal();break;case'viewSaved':viewSaved(state.screen==='measure');break;case'sutDashboard':if(sutAdminVerified)sutDashboard();else sutAskAdmin();break;case'sutDashMenuSelect':sutDashboardChoosePanel(el.dataset.panel);break;case'sutWeightClear':sutWeightUpdate('reset','');break;case'sutWeightExpandAll':document.querySelectorAll('.sut-family-accordion details').forEach(d=>d.open=true);break;case'sutWeightCollapseAll':document.querySelectorAll('.sut-family-accordion details').forEach(d=>d.open=false);break;case'sutWeightLocalMode':sutWeightRankingMode='LOCAL';sutDashboardRender();break;case'sutWeightAllMode':sutWeightRankingMode='ALL';sutDashboardRender();break;case'sutWeightPickProcess':case'sutWeightPickL1':case'sutWeightPickL2':sutWeightPick(action,el);break;case'sutDashExportProcessed':sutDashExportProcessed();break;case'sutStepExportDownload':sutStepExportDownload();break;case'sutDashSaveVolume':sutDashSaveVolume();break;case'sutDashDrill':sutDashboardDrill(el);break;case'viewPending':viewPending(state.screen==='measure');break;case'viewHolds':viewHolds(state.screen==='measure');break;case'recordHolds':viewRecordHolds(el.dataset.id);break;case'saveReason':saveReason();break;case'saveActionReason':saveActionReason(el);break;case'cancelReasonModal':cancelReasonModal();break;case'editExtra':editRecordExtra(el.dataset.id);break;case'saveExtraEdit':saveExtraEdit(el.dataset.id);break;case'closeModal':closeModal();break;case'clearDate':state.date='';save();if(state.modalScope==='holds')viewHolds();else viewSaved(listScopedToL2);break;case'saveCode':break;case'editManual':editManual(el.dataset.id);break;case'saveManualEdit':saveManualEdit(el.dataset.id);break;case'backToSaved':viewSaved(listScopedToL2);break;case'backToPending':viewPending(listScopedToL2);break;case'endSession':endSession();break;case'sutConfirmEndSession':sutConfirmEndSession();break;case'deleteRecord':deleteRecord(el.dataset.id);break;case'resume':resume(el.dataset.id);break;case'clearListExportDate':state.exportDate='';save();viewSaved(listScopedToL2);break;case'clearExportDate':state.exportDate='';save();render();break;case'export':exportExcel();break;case'sutBridgeExport':sutBridgeExport();break;case'sutBridgeChoose':sutBridgeChoose();break;case'sutBridgeCancel':sutBridgeClose();break;case'sutBridgeVerify':void sutBridgeVerify();break;case'sutBridgeSend':void sutBridgeSend();break;case'sutBridgeReceiptDownload':sutBridgeReceiptDownload();break;case'sutBridgeReceiptChoose':sutBridgeReceiptChoose();break;case'sutClearLocal':sutClearLocal();break;case'sutRetry':void sutRetryWithLoading();break;case'sutGet':void sutGetRemote();break;case'sutAdminConfirm':sutAdminConfirm();break;case'sutViewAdmin':viewAdmin();break;case'sutAdminExport':sutAdminExport();break;case'sutReportOpen':sutReportOpen();break;case'sutReportExport':void sutReportExport();break;case'sutViewDetail':sutViewDetail(el.dataset.id);break;case'sutReviewBack':sutReviewBack();break;case'openParallelSetup':openParallelSetup();break;case'saveParallelSetup':saveParallelSetup();break;case'removeParallelSetup':removeParallelSetup();break;case'parallelStartAll':parallelStartAll();break;case'parallelStopAll':parallelStopAll();break;case'parallelHoldAll':parallelHoldAll();break;case'sutAdminToggleFilters':sutAdminToggleFilters();break;case'sutClearSearch':sutClearSearch();break;case'sutViewCards':sutSetListView('cards');break;case'sutViewTable':sutSetListView('table');break;case'sutPagePrev':sutMovePage(-1);break;case'sutPageNext':sutMovePage(1);break;}}
 function onChange(e){const el=e.target;
+ if(el.hasAttribute('data-sut-weight-filter')){
+  const part=el.id==='sutWeightProcessFilter'?'process':el.id==='sutWeightL1Filter'?'l1':'l2';
+  sutWeightUpdate(part,el.value);return;
+ }
  if(el.hasAttribute('data-dashboard-filter')){sutDashboardCascade(el.id);return}
 
  if(el.id==='unit'||el.id==='manualUnit'){
@@ -6644,7 +6896,7 @@ try{render()}catch(e){
 (function(){
  'use strict';
  // Must match the version shipped in the adjacent version.json manifest.
- const CURRENT_HUB_VERSION='9.16.80';
+ const CURRENT_HUB_VERSION='9.16.89';
  const CHECK_INTERVAL_MS=15*60*1000;
  const NOTICE_SNOOZE_MS=24*60*60*1000;
  const NOTICE_STORAGE_KEY='sut:hub-update:snoozed-v2';
@@ -6811,7 +7063,7 @@ try{render()}catch(e){
 @media(max-width:650px){.sut-road-main-choices{flex-direction:column}.sut-road-main-choices button{width:100%}}
 </style>
 <script>
-/* V9.16.80 — Independent local-only road obstacle GPS session.
+/* V9.16.89 — Independent local-only road obstacle GPS session.
    Geolocation watchPosition is asynchronous and CANNOT guarantee 1 Hz or background tracking on mobile OS.
    Each accepted distinct GPS fix is stored in IndexedDB (no SharePoint/Flow requests).
 */

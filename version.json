@@ -1,5 +1,5 @@
 {
-  "version": "9.16.80",
+  "version": "9.16.89",
   "app": "SUT_UNIFIED",
-  "description": "Kích hoạt bước VCBC NNHNN09 (TQC), L1 Xác định lượng tiền mặt cần nộp, L2 1.4 Transfer out tiền nộp cho TTV; không tạo bản ghi trùng, giữ toàn bộ thay đổi V9.16.79."
+  "description": "Admin dashboard valid sample share: vertical QT→L1→L2 nested expandable accordion, individual parent-child grouping, no connector lines; supports local/global ranking and dependent filters."
 }
