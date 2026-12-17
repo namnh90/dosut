@@ -1,5 +1,5 @@
 {
-  "version": "9.16.89",
+  "version": "9.16.91",
   "app": "SUT_UNIFIED",
-  "description": "Admin dashboard valid sample share: vertical QT→L1→L2 nested expandable accordion, individual parent-child grouping, no connector lines; supports local/global ranking and dependent filters."
+  "description": "Compact collapsible multi-process dropdown for JD share; JD labels show roles; fix missing KM dashboard icon."
 }
