@@ -1,5 +1,5 @@
 {
-  "version": "9.16.93",
+  "version": "9.16.96",
   "app": "SUT_UNIFIED",
-  "description": "Enable 3 missing 02/12/2026 NHNN steps: NNHNN01.1, RNHNN09, RNHNN10; retain all V9.16.92 functions and restored Excel sheet export."
+  "description": "CN/PGD: search by VCBC HN/HCM label and filter by VCBC in filter panel; ATM catalog and coordinate status unchanged; backend-only catalog retained."
 }
